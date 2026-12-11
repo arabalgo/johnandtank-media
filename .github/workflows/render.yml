@@ -89,15 +89,17 @@ jobs:
         run: |
           T=$( (ls -la chunks; cat merge.log) 2>&1 | cut -c1-200 | tail -n 20 | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
           echo "::error title=merge log::$T"
-      - name: Publish to results branch (one squashed commit, no history growth)
+      - name: Publish to results branch (one squashed commit, only video + meta, no history growth)
         run: |
-          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
-          git fetch origin results || true
-          mkdir -p /tmp/keep
-          if git rev-parse origin/results >/dev/null 2>&1; then git archive origin/results | tar -x -C /tmp/keep; fi
-          rm -rf /tmp/keep/$NAME; cp -r result/$NAME /tmp/keep/$NAME
-          git checkout --orphan results-new; git rm -rf -q . ; cp -r /tmp/keep/. .
-          git add -A; git commit -q -m "render $NAME"; git push -f origin results-new:results
+          REPO_URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}"
+          rm -rf /tmp/keep /tmp/pub; mkdir -p /tmp/keep /tmp/pub
+          git fetch --depth=1 origin results:refs/remotes/origin/results || true
+          if git rev-parse -q --verify origin/results >/dev/null; then git archive origin/results | tar -x -C /tmp/keep; fi
+          rm -rf /tmp/keep/chunks /tmp/keep/result /tmp/keep/merge.log /tmp/keep/$NAME
+          cp -r result/$NAME /tmp/keep/$NAME
+          cd /tmp/pub && git init -q -b results && cp -r /tmp/keep/. . && git add -A
+          git -c user.name=render-bot -c user.email=render-bot@users.noreply.github.com commit -q -m "render $NAME"
+          git push -q -f "$REPO_URL" results:results
       - uses: actions/upload-artifact@v4
         with:
           name: video-${{ env.NAME }}
