@@ -74,14 +74,21 @@ jobs:
         with: { pattern: 'chunk-*', path: chunks, merge-multiple: true }
       - name: Join chunks
         run: |
+          set -o pipefail
           META='${{ needs.plan.outputs.meta }}'
           NAME=$(echo "$META" | python3 -c 'import json,sys;print(json.load(sys.stdin)["name"])')
           TOTAL=$(echo "$META" | python3 -c 'import json,sys;print(json.load(sys.stdin)["total"])')
           FPS=$(echo "$META" | python3 -c 'import json,sys;print(json.load(sys.stdin)["fps"])')
           mkdir -p result/$NAME
-          bash tools/merge.sh chunks $TOTAL $FPS result/$NAME/video.mp4
+          ls -la chunks
+          bash tools/merge.sh chunks $TOTAL $FPS result/$NAME/video.mp4 2>&1 | tee merge.log
           echo "$META" > result/$NAME/meta.json
           echo "NAME=$NAME" >> "$GITHUB_ENV"
+      - name: Show merge log
+        if: failure()
+        run: |
+          T=$( (ls -la chunks; cat merge.log) 2>&1 | cut -c1-200 | tail -n 20 | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
+          echo "::error title=merge log::$T"
       - name: Publish to results branch (one squashed commit, no history growth)
         run: |
           git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
