@@ -1,0 +1,90 @@
+name: Parallel render
+# Push a file jobs/<name>/job.json (and the scene page in scenes/) to start a render.
+# The frame range is split across parallel jobs, the chunks are joined, and the silent video lands on branch "results".
+on:
+  push:
+    paths: ['jobs/**/job.json']
+  workflow_dispatch:
+    inputs:
+      job: { description: 'Path of job file, e.g. jobs/gf2/job.json', required: true }
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      meta: ${{ steps.p.outputs.meta }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - id: p
+        run: |
+          JOB="${{ github.event.inputs.job }}"
+          if [ -z "$JOB" ]; then JOB=$(git diff-tree --root --no-commit-id --name-only -r HEAD -- 'jobs/*/job.json' | head -n1); fi
+          echo "job file: $JOB"
+          test -f "$JOB"
+          J=$(python3 tools/plan.py "$JOB")
+          echo "matrix=$(echo "$J" | python3 -c 'import json,sys;d=json.load(sys.stdin);print(json.dumps({"include":d["include"]}))')" >> "$GITHUB_OUTPUT"
+          echo "meta=$J" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: true
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Render frames ${{ matrix.from }}-${{ matrix.to }}
+        run: |
+          META='${{ needs.plan.outputs.meta }}'
+          PAGE=$(echo "$META" | python3 -c 'import json,sys;print(json.load(sys.stdin)["page"])')
+          FPS=$(echo "$META" | python3 -c 'import json,sys;print(json.load(sys.stdin)["fps"])')
+          mkdir -p out
+          node render_chunk.js "$PAGE" "out/chunk_${{ matrix.i }}.mp4" "$FPS" ${{ matrix.from }} ${{ matrix.to }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.i }}
+          path: out/chunk_${{ matrix.i }}.mp4
+          retention-days: 1
+
+  merge:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'chunk-*', path: chunks, merge-multiple: true }
+      - name: Join chunks
+        run: |
+          META='${{ needs.plan.outputs.meta }}'
+          NAME=$(echo "$META" | python3 -c 'import json,sys;print(json.load(sys.stdin)["name"])')
+          TOTAL=$(echo "$META" | python3 -c 'import json,sys;print(json.load(sys.stdin)["total"])')
+          FPS=$(echo "$META" | python3 -c 'import json,sys;print(json.load(sys.stdin)["fps"])')
+          mkdir -p result/$NAME
+          bash tools/merge.sh chunks $TOTAL $FPS result/$NAME/video.mp4
+          echo "$META" > result/$NAME/meta.json
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+      - name: Publish to results branch (one squashed commit, no history growth)
+        run: |
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git fetch origin results || true
+          mkdir -p /tmp/keep
+          if git rev-parse origin/results >/dev/null 2>&1; then git archive origin/results | tar -x -C /tmp/keep; fi
+          rm -rf /tmp/keep/$NAME; cp -r result/$NAME /tmp/keep/$NAME
+          git checkout --orphan results-new; git rm -rf -q . ; cp -r /tmp/keep/. .
+          git add -A; git commit -q -m "render $NAME"; git push -f origin results-new:results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ env.NAME }}
+          path: result/${{ env.NAME }}/video.mp4
+          retention-days: 7
