@@ -33,7 +33,7 @@ jobs:
   render:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -52,7 +52,12 @@ jobs:
           FPS=$(echo "$META" | python3 -c 'import json,sys;print(json.load(sys.stdin)["fps"])')
           mkdir -p out
           set -o pipefail
-          node render_chunk.js "$PAGE" "out/chunk_${{ matrix.i }}.mp4" "$FPS" ${{ matrix.from }} ${{ matrix.to }} 2>&1 | tee out/log.txt
+          # a chunk normally takes 3-5 min; if the browser hangs, stop it after 9 min and try once more
+          for try in 1 2; do
+            timeout 540 node render_chunk.js "$PAGE" "out/chunk_${{ matrix.i }}.mp4" "$FPS" ${{ matrix.from }} ${{ matrix.to }} 2>&1 | tee out/log.txt && break
+            [ "$try" = 2 ] && exit 1
+            echo "retrying chunk ${{ matrix.i }}"
+          done
       - name: Show log tail as an annotation (readable without login)
         if: failure()
         run: |
