@@ -52,10 +52,10 @@ jobs:
           FPS=$(echo "$META" | python3 -c 'import json,sys;print(json.load(sys.stdin)["fps"])')
           mkdir -p out
           set -o pipefail
-          # a chunk normally takes 3-5 min; if the browser hangs, stop it after 9 min and try once more
-          for try in 1 2; do
+          # a chunk normally takes 3-5 min; if the browser hangs, stop it after 9 min and try again (up to 3 tries)
+          for try in 1 2 3; do
             timeout 540 node render_chunk.js "$PAGE" "out/chunk_${{ matrix.i }}.mp4" "$FPS" ${{ matrix.from }} ${{ matrix.to }} 2>&1 | tee out/log.txt && break
-            [ "$try" = 2 ] && exit 1
+            [ "$try" = 3 ] && exit 1
             echo "retrying chunk ${{ matrix.i }}"
           done
       - name: Show log tail as an annotation (readable without login)
