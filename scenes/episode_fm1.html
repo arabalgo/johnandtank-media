@@ -472,7 +472,7 @@ const fmPhone = new THREE.Group(); scene.add(fmPhone); { R(1.5, 2.6, 0.2, M('#21
 // ---------------------------------------------------------------- words and message bubbles
 const fmTS = (s, stroke, w, color, px, bg = null) => textSprite(s, { w, color, bg, font: `bold ${px}px DejaVu Sans, sans-serif`, stroke });
 const fmWhoosh = fmTS('WHOOSH!', '#0d47a1', 6, '#ffffff', 130), fmSplash = fmTS('SPLASH!', '#01579b', 6, '#ffffff', 130), fmDuckMan = fmTS('DUCK MAN!', '#b71c1c', 5, '#ffe14d', 110);
-const fmWhere = fmTS('Where are you?!', null, 6.4, '#ffffff', 80, '#4caf50'), fmSend = fmTS("I'm 5 minutes away", null, 6.8, '#ffffff', 76, '#1e88e5'), fmOnWay = fmTS('On my way', null, 5.2, '#ffffff', 90, '#1e88e5'), fmAuto = fmTS("Auto reply: Sorry, I'm 5 minutes away!", null, 8.6, '#ffffff', 64, '#e53935');
+const fmWhere = fmTS('Where are you?!', null, 6.4, '#ffffff', 80, '#4caf50'), fmSend = fmTS("I'm 5 minutes away", null, 6.8, '#ffffff', 76, '#1e88e5'), fmOnWay = fmTS('On my way', null, 5.2, '#ffffff', 90, '#1e88e5'), fmAuto = fmTS("Sorry, I'm 5 minutes away!", null, 6.2, '#ffffff', 74, '#e53935');
 const fmWORDS = [fmWhoosh, fmSplash, fmDuckMan, fmWhere, fmSend, fmOnWay, fmAuto];
 const fmTxt = (s, w, t, t0, x, y, z) => { s.visible = true; const k = w * pop(t, t0, 0.25); s.scale.set(k, k / 2, 1); s.position.copy(fmP(x, y, z)); };
 const fmPROPS = [fmBath, fmPuddle, fmTub, fmPark, fmSand, ...fmSoap, fmDuck, fmTowel, fmPhone, ...fmWORDS, ...fmPeople];
@@ -523,7 +523,7 @@ const SHOTSFM = {
   // 16 PHONE: the auto reply, then the whole tub warps away
   fm_phone(t, T, d, L) { fmBathPlace(); fmTub.position.set(FX - 3.5, 0, -6.5); const w = clamp01((t - (d - 0.7)) / 0.7); fmSuds(FX - 3.5, 4.5, -6.5, T, 16, 8);
     fmJTub(L, T, { expr: t > 1.2 ? 'shocked' : 'happy', scare: t > 1.2 ? 1 : 0 }); fmJ.userData.armR.rotation.set(-1.3, 0, -0.2); fmPhone.visible = true; fmPhone.position.copy(fmP(-1.0, 6.7, -3.8)); fmPhone.rotation.set(-0.35, 0.2, 0);
-    fmTxt(fmAuto, 7.2, t, 0.9, -3.5, 10.2, -2.5); fmTankMat(L, T, { expr: 'smug', x: 5, z: 2.5 });
+    fmTxt(fmAuto, 6.2, t, 0.9, -3.5, 10.0, -2.5); fmTankMat(L, T, { expr: 'smug', x: 5, z: 2.5 });
     if (w > 0) { fmTub.scale.setScalar(Math.max(0.02, 1 - 0.98 * w)); fmTub.rotation.y = w * 9; fmWarp(fmJ, w); fmJ.position.y = fmTub.position.y + 2.7 * fmTub.scale.x; poof(FX - 3.5, 3, -6.5, w * 0.5, 5); }
     return { wide: fmCam([0.5, 8.5, 30], [0.5, 5, -3], 50), close: fmCam([-3.0, 9.0, 13], [-3.0, 6.2, -4.5], 38), shake: fmCam([0.5, 8.5, 30], [0.5, 5, -3], 50) }; },
   // 17-21 PARK AGAIN: the whole bathtub in the middle of the picnic
