@@ -525,6 +525,22 @@ const SHOTSCB = {
     cbPut(mayor, 2.4, z + 1.5 - t * 1.0, Math.PI); animRbx(mayor, T, { expr: 'meh', walk: 1 }); mayor.userData.neck.rotation.y = -0.6;
     return { wide: cbR([6, 7, z - 22], [1, 4.4, z], 44), close: cbR([5, 6.4, z - 15], [1.2, 4.8, z], 40) }; },
 };
+// ---------------------------------------------------------------- SMOOTH GRAPHICS: 2x supersampling + 4x MSAA through an EffectComposer (tone mapping and sRGB in OutputPass)
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 3;
+const cbRT = new THREE.WebGLRenderTarget(W * 2, H * 2, { samples: 4, type: THREE.HalfFloatType });
+const cbComp = new EffectComposer(renderer, cbRT); cbComp.setPixelRatio(2); cbComp.setSize(W, H);
+cbComp.addPass(new RenderPass(scene, cam)); cbComp.addPass(new OutputPass());
+{ const _r = renderer.render.bind(renderer); let busy = false; renderer.render = (s, c) => { if (busy) return _r(s, c); busy = true; try { cbComp.render(); } finally { busy = false; } }; }
+// ---------------------------------------------------------------- ROBLOX-STYLE NAME TAGS over the two players (generic look, no logos)
+function cbTag(txt) { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); g.font = 'bold 76px DejaVu Sans, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillText(txt, 259, 67); g.fillStyle = '#ffffff'; g.fillText(txt, 256, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(3.2, 0.8, 1); s.renderOrder = 10; scene.add(s); return s; }
+const cbTagJ = cbTag('John'), cbTagT = cbTag('Tank');
+window.preRender = (T) => { for (const [s, o] of [[cbTagJ, jon], [cbTagT, tank]]) { s.visible = o.visible; if (!o.visible) continue; o.updateMatrixWorld(true); const h = o.userData.head || o.userData.neck; const p = h.getWorldPosition(V(0, 0, 0)); s.position.set(p.x, p.y + (o === jon ? 1.9 : 2.0), p.z);
+  const d = cam.position.distanceTo(s.position); const k = Math.max(0.55, Math.min(1.2, d / 22)); s.scale.set(3.2 * k, 0.8 * k, 1); } };
 
 Object.assign(SHOTS, SHOTSCB);
 
