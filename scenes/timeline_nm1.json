@@ -1,0 +1,19 @@
+{
+ "duration": 10.0,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "nm_test",
+   "fx": null,
+   "start": 0.0,
+   "end": 10.0,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 0.0,
+     "end": 10.0
+    }
+   ]
+  }
+ ]
+}
