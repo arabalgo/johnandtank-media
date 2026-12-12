@@ -530,8 +530,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 3;
-const cbRT = new THREE.WebGLRenderTarget(W * 2, H * 2, { samples: 4, type: THREE.HalfFloatType });
-const cbComp = new EffectComposer(renderer, cbRT); cbComp.setPixelRatio(2); cbComp.setSize(W, H);
+const cbRT = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType });
+const cbComp = new EffectComposer(renderer, cbRT); cbComp.setPixelRatio(1); cbComp.setSize(W, H);
 cbComp.addPass(new RenderPass(scene, cam)); cbComp.addPass(new OutputPass());
 { const _r = renderer.render.bind(renderer); let busy = false; renderer.render = (s, c) => { if (busy) return _r(s, c); busy = true; try { cbComp.render(); } finally { busy = false; } }; }
 // ---------------------------------------------------------------- ROBLOX-STYLE NAME TAGS over the two players (generic look, no logos)
