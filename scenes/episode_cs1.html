@@ -541,6 +541,15 @@ function cbTag(txt) { const c = document.createElement('canvas'); c.width = 512;
 const cbTagJ = cbTag('John'), cbTagT = cbTag('Tank');
 window.preRender = (T) => { for (const [s, o] of [[cbTagJ, jon], [cbTagT, tank]]) { s.visible = o.visible; if (!o.visible) continue; o.updateMatrixWorld(true); const h = o.userData.head || o.userData.neck; const p = h.getWorldPosition(V(0, 0, 0)); s.position.set(p.x, p.y + (o === jon ? 1.9 : 2.0), p.z);
   const d = cam.position.distanceTo(s.position); const k = Math.max(0.55, Math.min(1.2, d / 22)); s.scale.set(3.2 * k, 0.8 * k, 1); } };
+// ---------------------------------------------------------------- SMOOTH WORLD, BLOCKY CHARACTERS (Fikri 12 Dec): only the characters stay blocky; trees, clouds, cones, poles, balls get smooth high-res geometry
+{ const chars = new Set(); for (const c of [jon, tank, jonR, ...CAST]) if (c) c.traverse(o => chars.add(o));
+  scene.traverse(o => { if (!o.isMesh || chars.has(o)) return; const g = o.geometry, p = g.parameters || {}; let n = null;
+    if (g.type === 'IcosahedronGeometry' && p.detail < 3) n = new THREE.IcosahedronGeometry(p.radius, 4);
+    else if (g.type === 'SphereGeometry' && p.widthSegments < 32) n = new THREE.SphereGeometry(p.radius, 40, 28);
+    else if (g.type === 'ConeGeometry' && p.radialSegments < 32) n = new THREE.ConeGeometry(p.radius, p.height, 40);
+    else if (g.type === 'CylinderGeometry' && p.radialSegments < 32) n = new THREE.CylinderGeometry(p.radiusTop, p.radiusBottom, p.height, 40, p.heightSegments, p.openEnded);
+    if (n) { o.geometry = n; }
+    for (const m of [].concat(o.material)) if (m && m.flatShading) { m.flatShading = false; m.needsUpdate = true; } }); }
 
 Object.assign(SHOTS, SHOTSCB);
 
