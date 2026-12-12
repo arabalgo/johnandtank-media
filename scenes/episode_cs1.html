@@ -558,6 +558,27 @@ window.preRender = (T) => { return; for (const [s, o] of [[cbTagJ, jon], [cbTagT
   for (let i = 0; i < 4000; i++) { g.fillStyle = hash(i + 500) > 0.5 ? 'rgba(40,110,40,0.35)' : 'rgba(170,230,120,0.35)'; g.fillRect(hash(i + 900) * 512, hash(i + 1300) * 512, 1.5, 4); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(14, 14); t.anisotropy = 8;
   MAT.grass.map = t; MAT.grass.color.set('#ffffff'); MAT.grass.roughness = 0.95; MAT.grass.needsUpdate = true; }
+// ---------------------------------------------------------------- REALISTIC WORLD (reference: Roblox-style characters in a realistic town). All CC0: Poly Haven (HDRI sky, fir + island trees, shrub; trees decimated with Blender), ambientCG (Grass004, Gravel022)
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+{ const hdr = await new RGBELoader().loadAsync('./ext/ph/sky.hdr'); hdr.mapping = THREE.EquirectangularReflectionMapping;
+  scene.background = hdr; scene.environment = hdr; scene.environmentIntensity = 0.55; sky.visible = false; clouds.visible = false;
+  const _env = env; window.__cbSky = () => { sky.visible = false; clouds.visible = false; };
+  const TL_ = new THREE.TextureLoader(); const tx = (f, rep, srgb) => { const t = TL_.load(f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  MAT.grass.map = tx('./ext/ph/grass_col.jpg', 40, true); MAT.grass.normalMap = tx('./ext/ph/grass_nrm.jpg', 40); MAT.grass.roughnessMap = tx('./ext/ph/grass_rgh.jpg', 40); MAT.grass.normalScale = new THREE.Vector2(1.2, 1.2); MAT.grass.color.set('#d8e8c8'); MAT.grass.needsUpdate = true;
+  // gravel on the park path
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHexString() === 'd8c7a0') { o.material = new THREE.MeshStandardMaterial({ map: tx('./ext/ph/gravel_col.jpg', 1, true), normalMap: tx('./ext/ph/gravel_nrm.jpg', 1), roughness: 0.95 }); o.material.map.repeat.set(2, 40); o.material.normalMap.repeat.set(2, 40); o.receiveShadow = true; } });
+  // hide the cartoon park trees, plant realistic ones
+  for (const c of [...scene.children]) { if (!c.isGroup || Math.abs(c.position.x - BX) > 90) continue; let tree = false; c.traverse(o => { if (o.isMesh && (o.material === MAT.leaf || o.material === MAT.pine || o.material === MAT.trunk)) tree = true; }); if (tree) c.visible = false; }
+  const gl = new GLTFLoader(); const load = async (f, h) => { const s = (await gl.loadAsync(f)).scene; s.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); const b = new THREE.Box3().setFromObject(s); s.scale.setScalar(h / b.getSize(V(0, 0, 0)).y); s.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(s); const c = b2.getCenter(V(0, 0, 0)); s.position.set(-c.x, -b2.min.y, -c.z); const g = new THREE.Group(); g.add(s); return g; };
+  const fir = await load('./ext/ph/fir_sapling_medium.glb', 16), oak = await load('./ext/ph/island_tree_02.glb', 15), shrub = await load('./ext/ph/shrub_02/shrub_02_1k.gltf', 2.2);
+  const spots = [[-14, -12, 0], [-22, -30, 1], [-12, -48, 0], [-26, -62, 1], [15, -16, 1], [24, -36, 0], [13, -56, 1], [28, -70, 0], [-30, -6, 0], [32, -4, 1], [-20, 14, 1], [26, 18, 0], [-36, 26, 0], [38, 30, 1]];
+  spots.forEach(([x, z, k], i) => { const t = (k ? oak : fir).clone(); t.position.set(BX + x, 0, z); t.rotation.y = hash(i) * 6.28; t.scale.setScalar(0.85 + hash(i + 7) * 0.4); scene.add(t); });
+  for (let i = 0; i < 26; i++) { const s = shrub.clone(); const side = i % 2 ? 1 : -1; s.position.set(BX + side * (5.5 + hash(i + 40) * 9), 0, 24 - i * 4.2); s.rotation.y = hash(i) * 6; s.scale.setScalar(0.8 + hash(i + 3) * 0.7); scene.add(s); } }
+// shallow depth of field: the character in focus stays sharp, the background softens (like the reference)
+const cbBokeh = new BokehPass(scene, cam, { focus: 20, aperture: 0.0025, maxblur: 0.006 }); cbComp.insertPass(cbBokeh, 1);
+{ const _pre = window.preRender; window.preRender = (T) => { sky.visible = false; clouds.visible = false; const tgt = jon.visible ? jon : tank; tgt.updateMatrixWorld(true); const p = (tgt.userData.head || tgt.userData.neck).getWorldPosition(V(0, 0, 0)); cbBokeh.uniforms.focus.value = cam.position.distanceTo(p); }; }
 
 Object.assign(SHOTS, SHOTSCB);
 
