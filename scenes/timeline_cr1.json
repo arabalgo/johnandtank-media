@@ -1,0 +1,100 @@
+{
+ "duration": 12.807,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "cb_hook",
+   "fx": "shake",
+   "start": 0.0,
+   "end": 2.779,
+   "parts": [
+    {
+     "kind": "shake",
+     "start": 0.0,
+     "end": 1.528
+    },
+    {
+     "kind": "close",
+     "start": 1.528,
+     "end": 2.779
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "shot": "cb_hook",
+   "fx": null,
+   "start": 2.779,
+   "end": 4.832,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 2.779,
+     "end": 3.806
+    },
+    {
+     "kind": "wide",
+     "start": 3.806,
+     "end": 4.832
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "shot": "cb_gear",
+   "fx": "punch",
+   "start": 4.832,
+   "end": 7.187,
+   "parts": [
+    {
+     "kind": "punch",
+     "start": 4.832,
+     "end": 6.127
+    },
+    {
+     "kind": "close",
+     "start": 6.127,
+     "end": 7.187
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "shot": "cb_point",
+   "fx": null,
+   "start": 7.187,
+   "end": 9.379,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 7.187,
+     "end": 8.283
+    },
+    {
+     "kind": "wide",
+     "start": 8.283,
+     "end": 9.379
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "shot": "cb_bench",
+   "fx": null,
+   "start": 9.379,
+   "end": 12.807,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 9.379,
+     "end": 11.093
+    },
+    {
+     "kind": "close",
+     "start": 11.093,
+     "end": 12.807
+    }
+   ]
+  }
+ ]
+}
