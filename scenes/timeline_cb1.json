@@ -1,5 +1,5 @@
 {
- "duration": 66.269,
+ "duration": 39.352,
  "lines": [
   {
    "i": 1,
@@ -79,409 +79,224 @@
   },
   {
    "i": 5,
-   "shot": "cb_laps",
+   "shot": "cb_bench",
    "fx": null,
    "start": 9.379,
-   "end": 11.709,
+   "end": 12.807,
    "parts": [
     {
      "kind": "wide",
      "start": 9.379,
-     "end": 10.544
+     "end": 11.093
     },
     {
      "kind": "close",
-     "start": 10.544,
-     "end": 11.709
+     "start": 11.093,
+     "end": 12.807
     }
    ]
   },
   {
    "i": 6,
-   "shot": "cb_bench",
-   "fx": null,
-   "start": 11.709,
-   "end": 15.137,
+   "shot": "cb_mayor",
+   "fx": "punch",
+   "start": 12.807,
+   "end": 14.743,
    "parts": [
     {
-     "kind": "close",
-     "start": 11.709,
-     "end": 13.423
-    },
-    {
-     "kind": "wide",
-     "start": 13.423,
-     "end": 15.137
+     "kind": "punch",
+     "start": 12.807,
+     "end": 14.743
     }
    ]
   },
   {
    "i": 7,
-   "shot": "cb_laps",
+   "shot": "cb_mayor",
    "fx": null,
-   "start": 15.137,
-   "end": 17.096,
+   "start": 14.743,
+   "end": 16.683,
    "parts": [
     {
      "kind": "wide",
-     "start": 15.137,
-     "end": 16.117
+     "start": 14.743,
+     "end": 15.713
     },
     {
      "kind": "close",
-     "start": 16.117,
-     "end": 17.096
+     "start": 15.713,
+     "end": 16.683
     }
    ]
   },
   {
    "i": 8,
-   "shot": "cb_mayor",
-   "fx": "punch",
-   "start": 17.096,
-   "end": 19.032,
+   "shot": "cb_push",
+   "fx": null,
+   "start": 16.683,
+   "end": 19.283,
    "parts": [
     {
-     "kind": "punch",
-     "start": 17.096,
-     "end": 19.032
+     "kind": "close",
+     "start": 16.683,
+     "end": 17.983
+    },
+    {
+     "kind": "wide",
+     "start": 17.983,
+     "end": 19.283
     }
    ]
   },
   {
    "i": 9,
-   "shot": "cb_mayor",
-   "fx": null,
-   "start": 19.032,
-   "end": 20.972,
+   "shot": "cb_push",
+   "fx": "punch",
+   "start": 19.283,
+   "end": 21.504,
    "parts": [
     {
-     "kind": "wide",
-     "start": 19.032,
-     "end": 20.002
+     "kind": "punch",
+     "start": 19.283,
+     "end": 20.505
     },
     {
      "kind": "close",
-     "start": 20.002,
-     "end": 20.972
+     "start": 20.505,
+     "end": 21.504
     }
    ]
   },
   {
    "i": 10,
-   "shot": "cb_whistle",
-   "fx": "shake",
-   "start": 20.972,
-   "end": 23.691,
+   "shot": "cb_push",
+   "fx": null,
+   "start": 21.504,
+   "end": 24.379,
    "parts": [
     {
-     "kind": "shake",
-     "start": 20.972,
-     "end": 22.467
+     "kind": "close",
+     "start": 21.504,
+     "end": 22.942
     },
     {
-     "kind": "close",
-     "start": 22.467,
-     "end": 23.691
+     "kind": "wide",
+     "start": 22.942,
+     "end": 24.379
     }
    ]
   },
   {
    "i": 11,
-   "shot": "cb_push",
+   "shot": "cb_quit",
    "fx": null,
-   "start": 23.691,
-   "end": 26.291,
+   "start": 24.379,
+   "end": 26.674,
    "parts": [
     {
      "kind": "wide",
-     "start": 23.691,
-     "end": 24.991
+     "start": 24.379,
+     "end": 25.527
     },
     {
      "kind": "close",
-     "start": 24.991,
-     "end": 26.291
+     "start": 25.527,
+     "end": 26.674
     }
    ]
   },
   {
    "i": 12,
-   "shot": "cb_push",
-   "fx": "punch",
-   "start": 26.291,
-   "end": 28.512,
+   "shot": "cb_throw",
+   "fx": null,
+   "start": 26.674,
+   "end": 29.021,
    "parts": [
     {
-     "kind": "punch",
-     "start": 26.291,
-     "end": 27.513
+     "kind": "close",
+     "start": 26.674,
+     "end": 27.848
     },
     {
-     "kind": "close",
-     "start": 27.513,
-     "end": 28.512
+     "kind": "wide",
+     "start": 27.848,
+     "end": 29.021
     }
    ]
   },
   {
    "i": 13,
-   "shot": "cb_push",
+   "shot": "cb_fetch",
    "fx": null,
-   "start": 28.512,
-   "end": 30.124,
+   "start": 29.021,
+   "end": 31.404,
    "parts": [
     {
      "kind": "wide",
-     "start": 28.512,
-     "end": 30.124
+     "start": 29.021,
+     "end": 30.213
+    },
+    {
+     "kind": "close",
+     "start": 30.213,
+     "end": 31.404
     }
    ]
   },
   {
    "i": 14,
-   "shot": "cb_push",
-   "fx": null,
-   "start": 30.124,
-   "end": 33.72,
+   "shot": "cb_fetch",
+   "fx": "punch",
+   "start": 31.404,
+   "end": 33.713,
    "parts": [
     {
-     "kind": "close",
-     "start": 30.124,
-     "end": 31.922
+     "kind": "punch",
+     "start": 31.404,
+     "end": 32.674
     },
     {
-     "kind": "wide",
-     "start": 31.922,
-     "end": 33.72
+     "kind": "close",
+     "start": 32.674,
+     "end": 33.713
     }
    ]
   },
   {
    "i": 15,
-   "shot": "cb_push",
+   "shot": "cb_pat",
    "fx": null,
-   "start": 33.72,
-   "end": 36.595,
+   "start": 33.713,
+   "end": 35.805,
    "parts": [
     {
      "kind": "wide",
-     "start": 33.72,
-     "end": 35.157
+     "start": 33.713,
+     "end": 34.759
     },
     {
      "kind": "close",
-     "start": 35.157,
-     "end": 36.595
+     "start": 34.759,
+     "end": 35.805
     }
    ]
   },
   {
    "i": 16,
-   "shot": "cb_mom",
-   "fx": null,
-   "start": 36.595,
-   "end": 40.081,
-   "parts": [
-    {
-     "kind": "close",
-     "start": 36.595,
-     "end": 38.338
-    },
-    {
-     "kind": "wide",
-     "start": 38.338,
-     "end": 40.081
-    }
-   ]
-  },
-  {
-   "i": 17,
-   "shot": "cb_quit",
-   "fx": null,
-   "start": 40.081,
-   "end": 42.376,
-   "parts": [
-    {
-     "kind": "wide",
-     "start": 40.081,
-     "end": 41.228
-    },
-    {
-     "kind": "close",
-     "start": 41.228,
-     "end": 42.376
-    }
-   ]
-  },
-  {
-   "i": 18,
-   "shot": "cb_throw",
-   "fx": null,
-   "start": 42.376,
-   "end": 44.723,
-   "parts": [
-    {
-     "kind": "close",
-     "start": 42.376,
-     "end": 43.549
-    },
-    {
-     "kind": "wide",
-     "start": 43.549,
-     "end": 44.723
-    }
-   ]
-  },
-  {
-   "i": 19,
-   "shot": "cb_fetch",
-   "fx": null,
-   "start": 44.723,
-   "end": 47.106,
-   "parts": [
-    {
-     "kind": "wide",
-     "start": 44.723,
-     "end": 45.914
-    },
-    {
-     "kind": "close",
-     "start": 45.914,
-     "end": 47.106
-    }
-   ]
-  },
-  {
-   "i": 20,
-   "shot": "cb_fetch",
-   "fx": "punch",
-   "start": 47.106,
-   "end": 49.415,
-   "parts": [
-    {
-     "kind": "punch",
-     "start": 47.106,
-     "end": 48.376
-    },
-    {
-     "kind": "close",
-     "start": 48.376,
-     "end": 49.415
-    }
-   ]
-  },
-  {
-   "i": 21,
-   "shot": "cb_fetch",
-   "fx": null,
-   "start": 49.415,
-   "end": 52.428,
-   "parts": [
-    {
-     "kind": "wide",
-     "start": 49.415,
-     "end": 50.922
-    },
-    {
-     "kind": "close",
-     "start": 50.922,
-     "end": 52.428
-    }
-   ]
-  },
-  {
-   "i": 22,
-   "shot": "cb_pat",
-   "fx": null,
-   "start": 52.428,
-   "end": 54.52,
-   "parts": [
-    {
-     "kind": "close",
-     "start": 52.428,
-     "end": 53.474
-    },
-    {
-     "kind": "wide",
-     "start": 53.474,
-     "end": 54.52
-    }
-   ]
-  },
-  {
-   "i": 23,
-   "shot": "cb_pat",
-   "fx": null,
-   "start": 54.52,
-   "end": 57.556,
-   "parts": [
-    {
-     "kind": "wide",
-     "start": 54.52,
-     "end": 56.038
-    },
-    {
-     "kind": "close",
-     "start": 56.038,
-     "end": 57.556
-    }
-   ]
-  },
-  {
-   "i": 24,
-   "shot": "cb_pat",
-   "fx": null,
-   "start": 57.556,
-   "end": 60.221,
-   "parts": [
-    {
-     "kind": "close",
-     "start": 57.556,
-     "end": 58.889
-    },
-    {
-     "kind": "wide",
-     "start": 58.889,
-     "end": 60.221
-    }
-   ]
-  },
-  {
-   "i": 25,
    "shot": "cb_end",
    "fx": null,
-   "start": 60.221,
-   "end": 62.722,
-   "parts": [
-    {
-     "kind": "wide",
-     "start": 60.221,
-     "end": 61.471
-    },
-    {
-     "kind": "close",
-     "start": 61.471,
-     "end": 62.722
-    }
-   ]
-  },
-  {
-   "i": 26,
-   "shot": "cb_end",
-   "fx": null,
-   "start": 62.722,
-   "end": 66.269,
+   "start": 35.805,
+   "end": 39.352,
    "parts": [
     {
      "kind": "close",
-     "start": 62.722,
-     "end": 64.495
+     "start": 35.805,
+     "end": 37.579
     },
     {
      "kind": "wide",
-     "start": 64.495,
-     "end": 66.269
+     "start": 37.579,
+     "end": 39.352
     }
    ]
   }
