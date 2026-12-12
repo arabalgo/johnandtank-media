@@ -1,5 +1,5 @@
 {
- "duration": 39.352,
+ "duration": 41.566,
  "lines": [
   {
    "i": 1,
@@ -134,17 +134,17 @@
    "shot": "cb_push",
    "fx": null,
    "start": 16.683,
-   "end": 19.283,
+   "end": 19.708,
    "parts": [
     {
      "kind": "close",
      "start": 16.683,
-     "end": 17.983
+     "end": 18.196
     },
     {
      "kind": "wide",
-     "start": 17.983,
-     "end": 19.283
+     "start": 18.196,
+     "end": 19.708
     }
    ]
   },
@@ -152,18 +152,18 @@
    "i": 9,
    "shot": "cb_push",
    "fx": "punch",
-   "start": 19.283,
-   "end": 21.504,
+   "start": 19.708,
+   "end": 22.258,
    "parts": [
     {
      "kind": "punch",
-     "start": 19.283,
-     "end": 20.505
+     "start": 19.708,
+     "end": 21.111
     },
     {
      "kind": "close",
-     "start": 20.505,
-     "end": 21.504
+     "start": 21.111,
+     "end": 22.258
     }
    ]
   },
@@ -171,18 +171,18 @@
    "i": 10,
    "shot": "cb_push",
    "fx": null,
-   "start": 21.504,
-   "end": 24.379,
+   "start": 22.258,
+   "end": 25.881,
    "parts": [
     {
      "kind": "close",
-     "start": 21.504,
-     "end": 22.942
+     "start": 22.258,
+     "end": 24.07
     },
     {
      "kind": "wide",
-     "start": 22.942,
-     "end": 24.379
+     "start": 24.07,
+     "end": 25.881
     }
    ]
   },
@@ -190,18 +190,18 @@
    "i": 11,
    "shot": "cb_quit",
    "fx": null,
-   "start": 24.379,
-   "end": 26.674,
+   "start": 25.881,
+   "end": 28.176,
    "parts": [
     {
      "kind": "wide",
-     "start": 24.379,
-     "end": 25.527
+     "start": 25.881,
+     "end": 27.029
     },
     {
      "kind": "close",
-     "start": 25.527,
-     "end": 26.674
+     "start": 27.029,
+     "end": 28.176
     }
    ]
   },
@@ -209,18 +209,18 @@
    "i": 12,
    "shot": "cb_throw",
    "fx": null,
-   "start": 26.674,
-   "end": 29.021,
+   "start": 28.176,
+   "end": 30.523,
    "parts": [
     {
      "kind": "close",
-     "start": 26.674,
-     "end": 27.848
+     "start": 28.176,
+     "end": 29.35
     },
     {
      "kind": "wide",
-     "start": 27.848,
-     "end": 29.021
+     "start": 29.35,
+     "end": 30.523
     }
    ]
   },
@@ -228,18 +228,18 @@
    "i": 13,
    "shot": "cb_fetch",
    "fx": null,
-   "start": 29.021,
-   "end": 31.404,
+   "start": 30.523,
+   "end": 32.906,
    "parts": [
     {
      "kind": "wide",
-     "start": 29.021,
-     "end": 30.213
+     "start": 30.523,
+     "end": 31.715
     },
     {
      "kind": "close",
-     "start": 30.213,
-     "end": 31.404
+     "start": 31.715,
+     "end": 32.906
     }
    ]
   },
@@ -247,18 +247,18 @@
    "i": 14,
    "shot": "cb_fetch",
    "fx": "punch",
-   "start": 31.404,
-   "end": 33.713,
+   "start": 32.906,
+   "end": 35.927,
    "parts": [
     {
      "kind": "punch",
-     "start": 31.404,
-     "end": 32.674
+     "start": 32.906,
+     "end": 34.568
     },
     {
      "kind": "close",
-     "start": 32.674,
-     "end": 33.713
+     "start": 34.568,
+     "end": 35.927
     }
    ]
   },
@@ -266,18 +266,18 @@
    "i": 15,
    "shot": "cb_pat",
    "fx": null,
-   "start": 33.713,
-   "end": 35.805,
+   "start": 35.927,
+   "end": 38.019,
    "parts": [
     {
      "kind": "wide",
-     "start": 33.713,
-     "end": 34.759
+     "start": 35.927,
+     "end": 36.973
     },
     {
      "kind": "close",
-     "start": 34.759,
-     "end": 35.805
+     "start": 36.973,
+     "end": 38.019
     }
    ]
   },
@@ -285,18 +285,18 @@
    "i": 16,
    "shot": "cb_end",
    "fx": null,
-   "start": 35.805,
-   "end": 39.352,
+   "start": 38.019,
+   "end": 41.566,
    "parts": [
     {
      "kind": "close",
-     "start": 35.805,
-     "end": 37.579
+     "start": 38.019,
+     "end": 39.793
     },
     {
      "kind": "wide",
-     "start": 37.579,
-     "end": 39.352
+     "start": 39.793,
+     "end": 41.566
     }
    ]
   }

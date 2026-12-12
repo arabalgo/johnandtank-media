@@ -494,15 +494,15 @@ const cbSit = (o, y) => { o.userData.legL.rotation.x = -1.5; o.userData.legR.rot
 cbPROPS.push(cbSausage, cbTreat);
 function resetC() {
   JT.visible = false; sign.visible = false; CAST.forEach(c => { c.visible = false; }); ALL.forEach(o => { o.visible = false; });
-  cbPROPS.forEach(o => { o.visible = false; }); cbCap.visible = cbWhistle.visible = true; tank.scale.setScalar(0.86);
+  cbPROPS.forEach(o => { o.visible = false; }); cbCap.visible = true; cbWhistle.visible = false; tank.scale.setScalar(0.86);
   env({ x: BX, z: 0, sunC: '#fff6e0', sunI: 3.4, hemiI: 1.2, exp: 1.08, top: '#2f7fe0', mid: '#7cc0ff', bot: '#cfeaff', fog: '#cfe8ff', fogN: 140, fogF: 560, sunOff: [-30, 48, 24] });
 }
-const cbTxt = (s, w, t, t0, x, y, z) => { s.visible = true; const k = w * pop(t, t0, 0.25); s.scale.set(k, k / 2, 1); s.position.copy(cbP(x, y, z)); };
+const cbTxt = (s, w, t, t0, x, y, z) => { return; s.visible = true; const k = w * pop(t, t0, 0.25); s.scale.set(k, k / 2, 1); s.position.copy(cbP(x, y, z)); };
 const cbHold = (obj, arm, dx = 0, dy = -1.4, dz = 0.4) => { tank.updateMatrixWorld(true); const a = tank.userData[arm]; obj.visible = true; obj.position.copy((a.userData.elbow || a).localToWorld(V(dx, dy, dz))); };
 function cbTank(T, o = {}) { cbPut(tank, o.x ?? 3.5, o.z ?? 4, o.ry ?? -0.6); animTank(tank, T, { expr: o.expr || 'smug', stand: o.stand ?? 1, look: o.look || 0 });
   if (o.hips !== false) { const u = tank.userData; u.armL.rotation.set(0, 0, 0.9); u.armR.rotation.set(0, 0, -0.9); u.armL.userData.elbow.rotation.set(0, 0, 1.6); u.armR.userData.elbow.rotation.set(0, 0, -1.6); } }
 jon.rotation.order = 'YXZ';
-function cbJohn(T, o = {}) { cbPut(jon, o.x ?? -4, o.z ?? 4, o.ry ?? 0.6); animJon(jon, T, { expr: o.expr || 'worried', talk: o.talk ?? 0, hit: 0.5, scare: o.scare || 0, run: o.run || 0, walk: o.walk || 0, cheer: o.cheer || 0 }); }
+function cbJohn(T, o = {}) { jon.scale.set(1.1, 1.3, 1.1); cbPut(jon, o.x ?? -4, o.z ?? 4, o.ry ?? 0.6); animJon(jon, o.v ? T * o.v / (o.run ? 12 : 4.6) : T, { expr: o.expr || 'worried', talk: o.talk ?? 0, hit: 0.5, scare: o.scare || 0, run: o.run || 0, walk: o.walk || 0, cheer: o.cheer || 0 }); }
 function cbKids(T, x0, z0, ry, cheer = 1) { [girl, kidBoy, kidRocket, kidCastle].forEach((c, i) => { cbPut(c, x0 + i * 2.4, z0 + (i % 2) * 1.6, ry); animRbx(c, T + i * 0.3, { expr: 'happy', cheer, jump: cheer ? Math.abs(Math.sin(T * 6 + i)) * 0.6 : 0 }); }); }
 const SHOTSCB = {
   // 1-2 HOOK: the ball is already flying at John in frame 0; BONK at 0.2 s
@@ -574,6 +574,39 @@ const SHOTSCB = {
     cbTank(T, { x: 3, z: 4, ry: -1.0, expr: 'smug', hips: false, stand: 1 }); tank.userData.armL.rotation.set(-1.5, 0, 0.5); tank.userData.armL.userData.elbow.rotation.set(-0.7, 0, 0); cbHold(cbWatch, 'armL', 0, -1.2, 0.5); if (t > 1.5) { tank.userData.armR.rotation.set(-1.6, 0, -0.5); }
     return { wide: cbR([1, 7, 22], [0.5, 2.5, 4], 44), close: cbR([3, 5.5, 22], [0.5, 3.8, 4], 40) }; },
 };
+
+// ================= FIX RULES 12 Dec 22:12 (VIDEO-FIX-RULES): both characters fully in frame, walks match speed, props big and visible, no extra text, John adult, one simple action per shot
+cbWatch.scale.setScalar(1.6); cbBall.scale.setScalar(1.5); cbSausage.scale.setScalar(2.6);
+const cbWhistleP = cbWhistle.clone(); cbWhistleP.position.set(0, 0, 0); cbWhistleP.scale.setScalar(2.4); scene.add(cbWhistleP); cbWhistleP.visible = false; cbPROPS.push(cbWhistleP);
+const cbHandJ = (arm, dy = -2.6) => { jon.updateMatrixWorld(true); return jon.userData[arm].localToWorld(V(0, dy, 0.5)); };
+const cbTankArm = (T, left) => { const u = tank.userData; (left ? u.armL : u.armR).rotation.set(-1.5, 0, left ? 0.5 : -0.5); (left ? u.armL : u.armR).userData.elbow.rotation.set(-0.7, 0, 0); };
+Object.assign(SHOTSCB, {
+  cb_gear(t, T, d, L) { cbTank(T, { x: 0, z: 4, ry: 0, expr: 'smug', hips: false, stand: 1 }); cbTankArm(T, true); cbTankArm(T, false); cbHold(cbWatch, 'armL', 0, -1.3, 0.8); cbHold(cbWhistleP, 'armR', 0, -1.3, 0.8); cbJohn(T, { x: -6, z: 4, ry: 0.8, expr: 'happy' }); return {}; },
+  cb_point(t, T, d, L) { cbTank(T, { x: 3, z: 6, ry: -0.3, expr: 'smug', hips: false, stand: 1 }); tank.userData.armR.rotation.set(-1.7, 0, -0.9); tank.userData.armR.userData.elbow.rotation.set(0, 0, 0); cbHold(cbWatch, 'armL', 0, -1.3, 0.8); tank.userData.armL.rotation.set(-1.4, 0, 0.5);
+    cbJohn(T, { x: -3, z: 6, ry: 0.2, expr: 'shocked' }); jon.userData.neck.rotation.y = -0.5; return {}; },
+  cb_bench(t, T, d, L) { cbTank(T, { x: -7, z: -6, ry: 0.5, expr: 'smug', hips: false, stand: 1 }); cbSit(tank, 1.7); const u = tank.userData; u.armR.rotation.set(-1.9, 0, -0.2); u.armR.userData.elbow.rotation.set(-0.9, 0, 0); u.armL.rotation.set(-0.3, 0, 0.9);
+    tank.updateMatrixWorld(true); const nk = u.neck.getWorldPosition(V(0, 0, 0)); const bite = Math.sin(T * 5) * 0.25; cbSausage.visible = true; cbSausage.position.set(nk.x + Math.sin(0.5) * 2.0, nk.y - 1.0 + bite, nk.z + Math.cos(0.5) * 2.0); cbSausage.rotation.set(0, -0.5, 0.5);
+    cbJohn(T, { x: -1, z: -3, ry: 0.5, expr: 'sad', run: 1 }); return {}; },
+  cb_mayor(t, T, d, L) { const z = 6 - t * 2.5; cbJohn(T, { x: -1.5, z, ry: Math.PI, expr: 'sad', walk: 1, v: 2.5 }); jon.userData.body.rotation.x = 0.2;
+    tank.visible = false; cbPut(mayor, 2.0, 10 - t * 4.5, Math.PI); animRbx(mayor, T * 4.5 / 4.6, { expr: 'meh', walk: 1 }); return {}; },
+  cb_push(t, T, d, L) { const n = L.i; cbJohn(T, { x: -3, z: 4, ry: 0.5, expr: n === 3 ? 'shocked' : 'sad', run: 1, scare: n === 3 ? 0.6 : 0 });
+    if (n === 3) { const u = jon.userData; u.legL.rotation.z = Math.sin(T * 22) * 0.45; u.legR.rotation.z = -Math.sin(T * 22) * 0.45; u.legL.rotation.x += Math.sin(T * 17) * 0.5; u.legR.rotation.x -= Math.sin(T * 17) * 0.5; u.armL.rotation.z = 0.3 + Math.sin(T * 25) * 0.5; u.armR.rotation.z = -0.3 - Math.sin(T * 25) * 0.5; }
+    cbTank(T, { x: 5.5, z: 4, ry: -1.1, expr: n === 2 ? 'laugh' : 'smug', hips: false, stand: 1, laugh: n === 3 ? 1 : 0, jump: n === 2 ? Math.abs(Math.sin(T * 6)) * 0.4 : 0 });
+    if (n === 2) { tank.userData.armR.rotation.set(-1.6, 0, -0.3); tank.userData.armR.userData.elbow.rotation.set(0, 0, 0); cbHold(cbWatch, 'armL', 0, -1.3, 0.8); tank.userData.armL.rotation.set(-1.4, 0, 0.5); } else { cbTankArm(T, true); cbHold(cbWatch, 'armL', 0, -1.3, 0.8); }
+    return {}; },
+  cb_quit(t, T, d, L) { const x = -1 - t * 2; cbJohn(T, { x, z: 4, ry: -Math.PI / 2, expr: 'sad', walk: 1, v: 2 }); jon.userData.body.rotation.x = 0.2; cbTank(T, { x: 4, z: 4, ry: -1.3, expr: 'meh', hips: false, stand: 1 }); cbTankArm(T, true); cbHold(cbWatch, 'armL', 0, -1.3, 0.8); return {}; },
+  cb_throw(t, T, d, L) { const w = clamp01(t / 0.6); cbTank(T, { x: 3.5, z: 4, ry: -1.0, expr: 'smug', hips: false, stand: 1 }); tank.userData.armR.rotation.set(-2.6 + ease(w) * 2.4, 0, -0.2); tank.userData.armR.userData.elbow.rotation.set(0, 0, 0);
+    cbJohn(T, { x: -4, z: 4, ry: Math.PI / 2, expr: 'sad' }); cbBall.visible = true; if (t < 0.5) cbHold(cbBall, 'armR', 0, -1.4, 0.8); else { const q = t - 0.5; cbBall.position.set(BX + 3.5 - q * 9, 2 + q * 9 - q * q * 9, 4 + q * 0.5); } return {}; },
+  cb_fetch(t, T, d, L) { const n = L.i, ballX = -12; let x, ry, hold; if (n === 1) { x = -4 - Math.min(t, 1.6) * 5; ry = -Math.PI / 2; hold = t > 1.7; } else { x = ballX + Math.min(t, 1.9) * 5; ry = Math.PI / 2; hold = true; }
+    cbJohn(T, { x, z: 4, ry, expr: 'shocked', run: 1, v: 5 }); cbBall.visible = true; if (hold) { const h = cbHandJ('armR'); cbBall.position.copy(h); } else cbBall.position.set(BX + ballX, 0.8, 4);
+    cbKids(T, -3, -8, 0.2, 0); [girl, kidBoy, kidRocket, kidCastle].forEach(c => { c.userData.armR.rotation.set(-1.5, 0, -0.1); }); cbTank(T, { x: 5, z: 4, ry: -1.4, expr: 'smug', hips: false, stand: 1 }); cbTankArm(T, true); cbHold(cbWatch, 'armL', 0, -1.3, 0.8); return {}; },
+  cb_pat(t, T, d, L) { cbTank(T, { x: 1.4, z: 4, ry: -1.4, expr: 'happy', hips: false, stand: 1 }); tank.userData.armR.rotation.set(-1.9 + Math.sin(T * 8) * 0.12, 0, -0.2); tank.userData.armR.userData.elbow.rotation.set(-0.4, 0, 0);
+    cbJohn(T, { x: -2, z: 4, ry: Math.PI / 2, expr: 'happy' }); jon.userData.neck.rotation.x = 0.3; cbBall.visible = true; cbBall.position.copy(cbHandJ('armL')); return {}; },
+  cb_end(t, T, d, L) { cbJohn(T, { x: -2.5, z: 4, ry: 0.5, expr: t > 1.5 ? 'shocked' : 'sad', sit: 1 }); jon.userData.body.rotation.x = 0.1; cbTank(T, { x: 3, z: 4, ry: -1.0, expr: 'smug', hips: false, stand: 1 }); cbTankArm(T, true); cbHold(cbWatch, 'armL', 0, -1.3, 0.8); tank.userData.armR.rotation.set(-1.6 + (t > 1.5 ? Math.sin(T * 16) * 0.12 : 0), 0, -0.5); return {}; },
+});
+// every shot: ONE medium-wide camera that keeps every visible character fully inside the 9:16 frame (head to feet)
+for (const k of Object.keys(SHOTSCB)) { const f = SHOTSCB[k]; SHOTSCB[k] = function (t, T, d, L) { f.call(this, t, T, d, L); const vis = [jon, tank, mayor, mom].filter(o => o.visible); let a = 1e9, b = -1e9, zs = 0; vis.forEach(o => { a = Math.min(a, o.position.x); b = Math.max(b, o.position.x); zs += o.position.z; });
+    const mx = (a + b) / 2 - BX, mz = zs / vis.length, span = b - a, dist = Math.max(33, span * 2.3 + 14), c = cbR([mx + 2, 9, mz + dist], [mx, 4.8, mz], 46); return { wide: c, close: c, shake: c }; }; }
 // ---------------------------------------------------------------- SMOOTH GRAPHICS: 2x supersampling + 4x MSAA through an EffectComposer (tone mapping and sRGB in OutputPass)
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
