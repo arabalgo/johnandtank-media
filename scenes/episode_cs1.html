@@ -538,8 +538,8 @@ cbComp.addPass(new RenderPass(scene, cam)); cbComp.addPass(new OutputPass());
 function cbTag(txt) { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); g.font = 'bold 76px DejaVu Sans, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillText(txt, 259, 67); g.fillStyle = '#ffffff'; g.fillText(txt, 256, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(3.2, 0.8, 1); s.renderOrder = 10; scene.add(s); return s; }
-const cbTagJ = cbTag('John'), cbTagT = cbTag('Tank');
-window.preRender = (T) => { for (const [s, o] of [[cbTagJ, jon], [cbTagT, tank]]) { s.visible = o.visible; if (!o.visible) continue; o.updateMatrixWorld(true); const h = o.userData.head || o.userData.neck; const p = h.getWorldPosition(V(0, 0, 0)); s.position.set(p.x, p.y + (o === jon ? 1.9 : 2.0), p.z);
+const cbTagJ = cbTag('John'), cbTagT = cbTag('Tank'); cbTagJ.visible = cbTagT.visible = false;   // name tags off: Roblox-style UI only on characters, not on the world
+window.preRender = (T) => { return; for (const [s, o] of [[cbTagJ, jon], [cbTagT, tank]]) { s.visible = o.visible; if (!o.visible) continue; o.updateMatrixWorld(true); const h = o.userData.head || o.userData.neck; const p = h.getWorldPosition(V(0, 0, 0)); s.position.set(p.x, p.y + (o === jon ? 1.9 : 2.0), p.z);
   const d = cam.position.distanceTo(s.position); const k = Math.max(0.55, Math.min(1.2, d / 22)); s.scale.set(3.2 * k, 0.8 * k, 1); } };
 // ---------------------------------------------------------------- SMOOTH WORLD, BLOCKY CHARACTERS (Fikri 12 Dec): only the characters stay blocky; trees, clouds, cones, poles, balls get smooth high-res geometry
 { const chars = new Set(); for (const c of [jon, tank, jonR, ...CAST]) if (c) c.traverse(o => chars.add(o));
@@ -550,6 +550,14 @@ window.preRender = (T) => { for (const [s, o] of [[cbTagJ, jon], [cbTagT, tank]]
     else if (g.type === 'CylinderGeometry' && p.radialSegments < 32) n = new THREE.CylinderGeometry(p.radiusTop, p.radiusBottom, p.height, 40, p.heightSegments, p.openEnded);
     if (n) { o.geometry = n; }
     for (const m of [].concat(o.material)) if (m && m.flatShading) { m.flatShading = false; m.needsUpdate = true; } }); }
+
+// ---------------------------------------------------------------- SOFT, NON-BLOCKY GROUND: painted grass with soft light/dark patches (no flat Roblox baseplate look)
+{ const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#6fbf4a'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 900; i++) { const x = hash(i) * 512, y = hash(i + 77) * 512, r = 6 + hash(i + 3) * 26; const gr = g.createRadialGradient(x, y, 0, x, y, r); const lt = hash(i + 9) > 0.5;
+    gr.addColorStop(0, lt ? 'rgba(160,220,110,0.35)' : 'rgba(60,130,50,0.30)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  for (let i = 0; i < 4000; i++) { g.fillStyle = hash(i + 500) > 0.5 ? 'rgba(40,110,40,0.35)' : 'rgba(170,230,120,0.35)'; g.fillRect(hash(i + 900) * 512, hash(i + 1300) * 512, 1.5, 4); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(14, 14); t.anisotropy = 8;
+  MAT.grass.map = t; MAT.grass.color.set('#ffffff'); MAT.grass.roughness = 0.95; MAT.grass.needsUpdate = true; }
 
 Object.assign(SHOTS, SHOTSCB);
 
