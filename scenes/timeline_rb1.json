@@ -1,0 +1,481 @@
+{
+ "duration": 68.205,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "rb_hook",
+   "fx": null,
+   "start": 0.0,
+   "end": 2.13,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 0.0,
+     "end": 1.065
+    },
+    {
+     "kind": "close",
+     "start": 1.065,
+     "end": 2.13
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "shot": "rb_hook",
+   "fx": null,
+   "start": 2.13,
+   "end": 4.318,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 2.13,
+     "end": 3.224
+    },
+    {
+     "kind": "close",
+     "start": 3.224,
+     "end": 4.318
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "shot": "rb_room",
+   "fx": null,
+   "start": 4.318,
+   "end": 7.315,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 4.318,
+     "end": 5.816
+    },
+    {
+     "kind": "close",
+     "start": 5.816,
+     "end": 7.315
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "shot": "rb_room",
+   "fx": null,
+   "start": 7.315,
+   "end": 10.765,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 7.315,
+     "end": 8.465
+    },
+    {
+     "kind": "close",
+     "start": 8.465,
+     "end": 9.615
+    },
+    {
+     "kind": "wide",
+     "start": 9.615,
+     "end": 10.765
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "shot": "rb_launch",
+   "fx": null,
+   "start": 10.765,
+   "end": 13.608,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 10.765,
+     "end": 12.187
+    },
+    {
+     "kind": "wide",
+     "start": 12.187,
+     "end": 13.608
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "shot": "rb_launch",
+   "fx": null,
+   "start": 13.608,
+   "end": 15.475,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 13.608,
+     "end": 15.475
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "shot": "rb_sky",
+   "fx": null,
+   "start": 15.475,
+   "end": 18.247,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 15.475,
+     "end": 16.861
+    },
+    {
+     "kind": "close",
+     "start": 16.861,
+     "end": 18.247
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "shot": "rb_sky",
+   "fx": null,
+   "start": 18.247,
+   "end": 22.018,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 18.247,
+     "end": 19.504
+    },
+    {
+     "kind": "close",
+     "start": 19.504,
+     "end": 20.761
+    },
+    {
+     "kind": "wide",
+     "start": 20.761,
+     "end": 22.018
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "shot": "rb_sky",
+   "fx": null,
+   "start": 22.018,
+   "end": 23.782,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 22.018,
+     "end": 23.782
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "shot": "rb_sat",
+   "fx": null,
+   "start": 23.782,
+   "end": 27.658,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 23.782,
+     "end": 25.074
+    },
+    {
+     "kind": "close",
+     "start": 25.074,
+     "end": 26.366
+    },
+    {
+     "kind": "wide",
+     "start": 26.366,
+     "end": 27.658
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "shot": "rb_sat",
+   "fx": null,
+   "start": 27.658,
+   "end": 29.658,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 27.658,
+     "end": 28.658
+    },
+    {
+     "kind": "wide",
+     "start": 28.658,
+     "end": 29.658
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "shot": "rb_sat",
+   "fx": null,
+   "start": 29.658,
+   "end": 31.191,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 29.658,
+     "end": 31.191
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "shot": "rb_sat2",
+   "fx": null,
+   "start": 31.191,
+   "end": 34.213,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 31.191,
+     "end": 32.702
+    },
+    {
+     "kind": "close",
+     "start": 32.702,
+     "end": 34.213
+    }
+   ]
+  },
+  {
+   "i": 14,
+   "shot": "rb_sat2",
+   "fx": null,
+   "start": 34.213,
+   "end": 37.539,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 34.213,
+     "end": 35.322
+    },
+    {
+     "kind": "close",
+     "start": 35.322,
+     "end": 36.43
+    },
+    {
+     "kind": "wide",
+     "start": 36.43,
+     "end": 37.539
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "shot": "rb_moon",
+   "fx": null,
+   "start": 37.539,
+   "end": 40.911,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 37.539,
+     "end": 38.663
+    },
+    {
+     "kind": "wide",
+     "start": 38.663,
+     "end": 39.787
+    },
+    {
+     "kind": "close",
+     "start": 39.787,
+     "end": 40.911
+    }
+   ]
+  },
+  {
+   "i": 16,
+   "shot": "rb_moon",
+   "fx": null,
+   "start": 40.911,
+   "end": 43.977,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 40.911,
+     "end": 42.444
+    },
+    {
+     "kind": "close",
+     "start": 42.444,
+     "end": 43.977
+    }
+   ]
+  },
+  {
+   "i": 17,
+   "shot": "rb_moon",
+   "fx": null,
+   "start": 43.977,
+   "end": 46.502,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 43.977,
+     "end": 45.24
+    },
+    {
+     "kind": "close",
+     "start": 45.24,
+     "end": 46.502
+    }
+   ]
+  },
+  {
+   "i": 18,
+   "shot": "rb_zero",
+   "fx": null,
+   "start": 46.502,
+   "end": 48.676,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 46.502,
+     "end": 47.589
+    },
+    {
+     "kind": "close",
+     "start": 47.589,
+     "end": 48.676
+    }
+   ]
+  },
+  {
+   "i": 19,
+   "shot": "rb_zero",
+   "fx": null,
+   "start": 48.676,
+   "end": 52.439,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 48.676,
+     "end": 49.93
+    },
+    {
+     "kind": "close",
+     "start": 49.93,
+     "end": 51.185
+    },
+    {
+     "kind": "wide",
+     "start": 51.185,
+     "end": 52.439
+    }
+   ]
+  },
+  {
+   "i": 20,
+   "shot": "rb_zero",
+   "fx": null,
+   "start": 52.439,
+   "end": 55.597,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 52.439,
+     "end": 54.018
+    },
+    {
+     "kind": "wide",
+     "start": 54.018,
+     "end": 55.597
+    }
+   ]
+  },
+  {
+   "i": 21,
+   "shot": "rb_mars",
+   "fx": null,
+   "start": 55.597,
+   "end": 59.81,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 55.597,
+     "end": 57.001
+    },
+    {
+     "kind": "wide",
+     "start": 57.001,
+     "end": 58.406
+    },
+    {
+     "kind": "close",
+     "start": 58.406,
+     "end": 59.81
+    }
+   ]
+  },
+  {
+   "i": 22,
+   "shot": "rb_mars",
+   "fx": null,
+   "start": 59.81,
+   "end": 63.047,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 59.81,
+     "end": 61.428
+    },
+    {
+     "kind": "close",
+     "start": 61.428,
+     "end": 63.047
+    }
+   ]
+  },
+  {
+   "i": 23,
+   "shot": "rb_mars",
+   "fx": null,
+   "start": 63.047,
+   "end": 65.424,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 63.047,
+     "end": 64.236
+    },
+    {
+     "kind": "close",
+     "start": 64.236,
+     "end": 65.424
+    }
+   ]
+  },
+  {
+   "i": 24,
+   "shot": "rb_end",
+   "fx": null,
+   "start": 65.424,
+   "end": 68.205,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 65.424,
+     "end": 66.815
+    },
+    {
+     "kind": "close",
+     "start": 66.815,
+     "end": 68.205
+    }
+   ]
+  }
+ ]
+}
