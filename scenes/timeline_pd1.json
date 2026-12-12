@@ -1,0 +1,19 @@
+{
+ "duration": 16.0,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "pd_mall",
+   "fx": null,
+   "start": 0.0,
+   "end": 16.0,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 0.0,
+     "end": 16.0
+    }
+   ]
+  }
+ ]
+}
