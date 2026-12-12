@@ -1,0 +1,34 @@
+{
+ "duration": 10.0,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "bt_walk",
+   "fx": null,
+   "start": 0.0,
+   "end": 10.0,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 0,
+     "end": 3
+    },
+    {
+     "kind": "close",
+     "start": 3,
+     "end": 6
+    },
+    {
+     "kind": "close",
+     "start": 6,
+     "end": 8
+    },
+    {
+     "kind": "wide",
+     "start": 8,
+     "end": 10
+    }
+   ]
+  }
+ ]
+}
