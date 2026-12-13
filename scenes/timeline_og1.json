@@ -1,0 +1,117 @@
+{
+ "duration": 12.747,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "og_sit",
+   "fx": null,
+   "start": 0.0,
+   "end": 1.281,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 0.0,
+     "end": 1.281
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "shot": "og_ask",
+   "fx": null,
+   "start": 1.281,
+   "end": 2.603,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 1.281,
+     "end": 2.603
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "shot": "og_blink",
+   "fx": null,
+   "start": 2.603,
+   "end": 3.908,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 2.603,
+     "end": 3.908
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "shot": "og_wave",
+   "fx": null,
+   "start": 3.908,
+   "end": 5.458,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 3.908,
+     "end": 5.458
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "shot": "og_eat",
+   "fx": null,
+   "start": 5.458,
+   "end": 6.756,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 5.458,
+     "end": 6.756
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "shot": "og_shrug",
+   "fx": null,
+   "start": 6.756,
+   "end": 8.975,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 6.756,
+     "end": 8.975
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "shot": "og_leave",
+   "fx": null,
+   "start": 8.975,
+   "end": 10.286,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 8.975,
+     "end": 10.286
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "shot": "og_flat",
+   "fx": null,
+   "start": 10.286,
+   "end": 12.747,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 10.286,
+     "end": 12.747
+    }
+   ]
+  }
+ ]
+}
