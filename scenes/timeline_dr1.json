@@ -1,17 +1,17 @@
 {
- "duration": 29.288,
+ "duration": 28.488,
  "lines": [
   {
    "i": 1,
    "shot": "dr_hook",
    "fx": null,
    "start": 0.0,
-   "end": 1.74,
+   "end": 1.7,
    "parts": [
     {
      "kind": "wide",
      "start": 0.0,
-     "end": 1.74
+     "end": 1.7
     }
    ]
   },
@@ -19,13 +19,13 @@
    "i": 2,
    "shot": "dr_open1",
    "fx": null,
-   "start": 1.74,
-   "end": 3.011,
+   "start": 1.7,
+   "end": 2.931,
    "parts": [
     {
      "kind": "close",
-     "start": 1.74,
-     "end": 3.011
+     "start": 1.7,
+     "end": 2.931
     }
    ]
   },
@@ -33,13 +33,13 @@
    "i": 3,
    "shot": "dr_carn",
    "fx": null,
-   "start": 3.011,
-   "end": 4.405,
+   "start": 2.931,
+   "end": 4.285,
    "parts": [
     {
      "kind": "punch",
-     "start": 3.011,
-     "end": 4.405
+     "start": 2.931,
+     "end": 4.285
     }
    ]
   },
@@ -47,13 +47,13 @@
    "i": 4,
    "shot": "dr_guard",
    "fx": null,
-   "start": 4.405,
-   "end": 5.676,
+   "start": 4.285,
+   "end": 5.516,
    "parts": [
     {
      "kind": "wide",
-     "start": 4.405,
-     "end": 5.676
+     "start": 4.285,
+     "end": 5.516
     }
    ]
   },
@@ -61,13 +61,13 @@
    "i": 5,
    "shot": "dr_shut",
    "fx": null,
-   "start": 5.676,
-   "end": 6.88,
+   "start": 5.516,
+   "end": 6.68,
    "parts": [
     {
      "kind": "close",
-     "start": 5.676,
-     "end": 6.88
+     "start": 5.516,
+     "end": 6.68
     }
    ]
   },
@@ -75,13 +75,13 @@
    "i": 6,
    "shot": "dr_lib",
    "fx": null,
-   "start": 6.88,
-   "end": 8.135,
+   "start": 6.68,
+   "end": 7.895,
    "parts": [
     {
      "kind": "punch",
-     "start": 6.88,
-     "end": 8.135
+     "start": 6.68,
+     "end": 7.895
     }
    ]
   },
@@ -89,13 +89,13 @@
    "i": 7,
    "shot": "dr_shush",
    "fx": null,
-   "start": 8.135,
-   "end": 9.909,
+   "start": 7.895,
+   "end": 9.629,
    "parts": [
     {
      "kind": "wide",
-     "start": 8.135,
-     "end": 9.909
+     "start": 7.895,
+     "end": 9.629
     }
    ]
   },
@@ -103,13 +103,13 @@
    "i": 8,
    "shot": "dr_dino",
    "fx": null,
-   "start": 9.909,
-   "end": 11.578,
+   "start": 9.629,
+   "end": 11.258,
    "parts": [
     {
      "kind": "punch",
-     "start": 9.909,
-     "end": 11.578
+     "start": 9.629,
+     "end": 11.258
     }
    ]
   },
@@ -117,13 +117,13 @@
    "i": 9,
    "shot": "dr_yog",
    "fx": null,
-   "start": 11.578,
-   "end": 13.013,
+   "start": 11.258,
+   "end": 12.653,
    "parts": [
     {
      "kind": "close",
-     "start": 11.578,
-     "end": 13.013
+     "start": 11.258,
+     "end": 12.653
     }
    ]
   },
@@ -131,13 +131,13 @@
    "i": 10,
    "shot": "dr_pool",
    "fx": null,
-   "start": 13.013,
-   "end": 14.52,
+   "start": 12.653,
+   "end": 14.12,
    "parts": [
     {
      "kind": "punch",
-     "start": 13.013,
-     "end": 14.52
+     "start": 12.653,
+     "end": 14.12
     }
    ]
   },
@@ -145,13 +145,13 @@
    "i": 11,
    "shot": "dr_mom",
    "fx": null,
-   "start": 14.52,
-   "end": 15.673,
+   "start": 14.12,
+   "end": 15.233,
    "parts": [
     {
      "kind": "wide",
-     "start": 14.52,
-     "end": 15.673
+     "start": 14.12,
+     "end": 15.233
     }
    ]
   },
@@ -159,13 +159,13 @@
    "i": 12,
    "shot": "dr_cake",
    "fx": null,
-   "start": 15.673,
-   "end": 17.173,
+   "start": 15.233,
+   "end": 16.693,
    "parts": [
     {
      "kind": "punch",
-     "start": 15.673,
-     "end": 17.173
+     "start": 15.233,
+     "end": 16.693
     }
    ]
   },
@@ -173,13 +173,13 @@
    "i": 13,
    "shot": "dr_eat",
    "fx": null,
-   "start": 17.173,
-   "end": 18.432,
+   "start": 16.693,
+   "end": 17.912,
    "parts": [
     {
      "kind": "close",
-     "start": 17.173,
-     "end": 18.432
+     "start": 16.693,
+     "end": 17.912
     }
    ]
   },
@@ -187,13 +187,13 @@
    "i": 14,
    "shot": "dr_last",
    "fx": null,
-   "start": 18.432,
-   "end": 19.785,
+   "start": 17.912,
+   "end": 19.225,
    "parts": [
     {
      "kind": "wide",
-     "start": 18.432,
-     "end": 19.785
+     "start": 17.912,
+     "end": 19.225
     }
    ]
   },
@@ -201,13 +201,13 @@
    "i": 15,
    "shot": "dr_tank",
    "fx": null,
-   "start": 19.785,
-   "end": 20.988,
+   "start": 19.225,
+   "end": 20.388,
    "parts": [
     {
      "kind": "punch",
-     "start": 19.785,
-     "end": 20.988
+     "start": 19.225,
+     "end": 20.388
     }
    ]
   },
@@ -215,13 +215,13 @@
    "i": 16,
    "shot": "dr_swap",
    "fx": null,
-   "start": 20.988,
-   "end": 22.242,
+   "start": 20.388,
+   "end": 21.602,
    "parts": [
     {
      "kind": "shake",
-     "start": 20.988,
-     "end": 22.242
+     "start": 20.388,
+     "end": 21.602
     }
    ]
   },
@@ -229,13 +229,13 @@
    "i": 17,
    "shot": "dr_opens",
    "fx": null,
-   "start": 22.242,
-   "end": 23.531,
+   "start": 21.602,
+   "end": 22.851,
    "parts": [
     {
      "kind": "close",
-     "start": 22.242,
-     "end": 23.531
+     "start": 21.602,
+     "end": 22.851
     }
    ]
   },
@@ -243,13 +243,13 @@
    "i": 18,
    "shot": "dr_room",
    "fx": null,
-   "start": 23.531,
-   "end": 25.657,
+   "start": 22.851,
+   "end": 24.937,
    "parts": [
     {
      "kind": "wide",
-     "start": 23.531,
-     "end": 25.657
+     "start": 22.851,
+     "end": 24.937
     }
    ]
   },
@@ -257,13 +257,13 @@
    "i": 19,
    "shot": "dr_pot",
    "fx": null,
-   "start": 25.657,
-   "end": 26.864,
+   "start": 24.937,
+   "end": 26.104,
    "parts": [
     {
      "kind": "punch",
-     "start": 25.657,
-     "end": 26.864
+     "start": 24.937,
+     "end": 26.104
     }
    ]
   },
@@ -271,13 +271,13 @@
    "i": 20,
    "shot": "dr_end",
    "fx": null,
-   "start": 26.864,
-   "end": 29.288,
+   "start": 26.104,
+   "end": 28.488,
    "parts": [
     {
      "kind": "close",
-     "start": 26.864,
-     "end": 29.288
+     "start": 26.104,
+     "end": 28.488
     }
    ]
   }
