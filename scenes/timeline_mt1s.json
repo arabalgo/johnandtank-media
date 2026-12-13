@@ -1,0 +1,117 @@
+{
+ "duration": 13.008,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "mt_hook",
+   "fx": null,
+   "start": 0.0,
+   "end": 1.697,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 0.0,
+     "end": 1.697
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "shot": "mt_all",
+   "fx": null,
+   "start": 1.697,
+   "end": 3.186,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 1.697,
+     "end": 3.186
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "shot": "mt_sign",
+   "fx": null,
+   "start": 3.186,
+   "end": 4.436,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 3.186,
+     "end": 4.436
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "shot": "mt_dad",
+   "fx": null,
+   "start": 4.436,
+   "end": 5.939,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 4.436,
+     "end": 5.939
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "shot": "mt_shrink",
+   "fx": null,
+   "start": 5.939,
+   "end": 7.7,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 5.939,
+     "end": 7.7
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "shot": "mt_mom",
+   "fx": null,
+   "start": 7.7,
+   "end": 9.357,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 7.7,
+     "end": 9.357
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "shot": "mt_lie",
+   "fx": null,
+   "start": 9.357,
+   "end": 10.73,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 9.357,
+     "end": 10.73
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "shot": "mt_fold",
+   "fx": null,
+   "start": 10.73,
+   "end": 13.008,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 10.73,
+     "end": 13.008
+    }
+   ]
+  }
+ ]
+}
