@@ -551,7 +551,7 @@ const SHOTSSH = {
     const t0 = Math.max(0.15, d * 0.28); const k = shShrink(tDad, t, t0, 0.3, 0.55);
     shP2(tDad, T, 10.5, -24, -Math.PI / 2, { expr: k > 0.25 ? 'shocked' : 'proud' });
     shP2(tGran, T, 12.6, -27.5, -Math.PI / 2 - 0.2, { expr: k > 0.25 ? 'laugh' : 'sus' }); tGran.scale.setScalar(0.7);
-    return { wide: shCam(1, -24, 13, 4.4, 44, 3.9), close: shCam(1, -24, 12, 4.2, 44, 3.7) };
+    return { wide: shCam(1, -24, 16, 4.6, 44, 3.5), close: shCam(1, -24, 8.6, 4.6, 42, 4.2) };
   },
   // 5 MAYOR: proud, full height, at the far end of the street
   sh_mayor(t, T, d, L) {
@@ -562,7 +562,7 @@ const SHOTSSH = {
   sh_mayor_shrink(t, T, d, L) {
     const t0 = Math.max(0.15, d * 0.26); const k = shShrink(tMayor, t, t0, 0.38, 0.55);
     shP2(tMayor, T, 10.5, 32, -Math.PI / 2, { expr: k > 0.25 ? 'shocked' : 'proud' });
-    return { wide: shCam(1, 32, 12.5, 4.2, 44, 3.6), close: shCam(1, 32, 11.5, 4.0, 44, 3.5) };
+    return { wide: shCam(1, 32, 15.5, 4.4, 44, 3.4), close: shCam(1, 32, 8.4, 4.6, 42, 4.2) };
   },
   // 7 QUIET: two neighbours standing shut, saying nothing
   sh_quiet(t, T, d, L) {
@@ -669,6 +669,10 @@ window.renderFrame = (T) => {
   const wide = rigs.wide, close = rigs.close || rigs.wide;
   let r;
   if (part.kind === 'punch') { const k = ease(pt / 0.3); r = { p: wide.p.clone().lerp(close.p, k), l: wide.l.clone().lerp(close.l, k), fov: lerp(wide.fov, close.fov, k) }; }
+  // ZOOM IN / ZOOM OUT over the whole shot (Fikri, 13 Dec): 'zoomin' pushes wide -> close, 'zoomout' pulls close -> wide.
+  else if (part.kind === 'zoomin' || part.kind === 'zoomout') { const k = ease(Math.min(1, pt / Math.max(0.4, (part.end - part.start) * 0.92)));
+    const a = part.kind === 'zoomin' ? wide : close, b = part.kind === 'zoomin' ? close : wide;
+    r = { p: a.p.clone().lerp(b.p, k), l: a.l.clone().lerp(b.l, k), fov: lerp(a.fov, b.fov, k) }; }
   else if (part.kind === 'shake') r = rigs.shake || wide;
   else if (part.kind === 'low') {   // hero angle: camera near the ground looking up (or the shot's own low rig)
     if (rigs.low) r = rigs.low;

@@ -9,7 +9,7 @@
    "end": 1.517,
    "parts": [
     {
-     "kind": "wide",
+     "kind": "zoomin",
      "start": 0.0,
      "end": 1.517
     }
@@ -23,7 +23,7 @@
    "end": 2.687,
    "parts": [
     {
-     "kind": "close",
+     "kind": "wide",
      "start": 1.517,
      "end": 2.687
     }
@@ -37,7 +37,7 @@
    "end": 4.11,
    "parts": [
     {
-     "kind": "wide",
+     "kind": "close",
      "start": 2.687,
      "end": 4.11
     }
@@ -51,7 +51,7 @@
    "end": 5.499,
    "parts": [
     {
-     "kind": "close",
+     "kind": "zoomout",
      "start": 4.11,
      "end": 5.499
     }
@@ -79,7 +79,7 @@
    "end": 8.459,
    "parts": [
     {
-     "kind": "close",
+     "kind": "zoomout",
      "start": 7.157,
      "end": 8.459
     }
@@ -93,7 +93,7 @@
    "end": 10.713,
    "parts": [
     {
-     "kind": "wide",
+     "kind": "zoomin",
      "start": 8.459,
      "end": 10.713
     }
