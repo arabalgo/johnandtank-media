@@ -1,0 +1,285 @@
+{
+ "duration": 29.288,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "dr_hook",
+   "fx": null,
+   "start": 0.0,
+   "end": 1.74,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 0.0,
+     "end": 1.74
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "shot": "dr_open1",
+   "fx": null,
+   "start": 1.74,
+   "end": 3.011,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 1.74,
+     "end": 3.011
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "shot": "dr_carn",
+   "fx": null,
+   "start": 3.011,
+   "end": 4.405,
+   "parts": [
+    {
+     "kind": "punch",
+     "start": 3.011,
+     "end": 4.405
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "shot": "dr_guard",
+   "fx": null,
+   "start": 4.405,
+   "end": 5.676,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 4.405,
+     "end": 5.676
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "shot": "dr_shut",
+   "fx": null,
+   "start": 5.676,
+   "end": 6.88,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 5.676,
+     "end": 6.88
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "shot": "dr_lib",
+   "fx": null,
+   "start": 6.88,
+   "end": 8.135,
+   "parts": [
+    {
+     "kind": "punch",
+     "start": 6.88,
+     "end": 8.135
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "shot": "dr_shush",
+   "fx": null,
+   "start": 8.135,
+   "end": 9.909,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 8.135,
+     "end": 9.909
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "shot": "dr_dino",
+   "fx": null,
+   "start": 9.909,
+   "end": 11.578,
+   "parts": [
+    {
+     "kind": "punch",
+     "start": 9.909,
+     "end": 11.578
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "shot": "dr_yog",
+   "fx": null,
+   "start": 11.578,
+   "end": 13.013,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 11.578,
+     "end": 13.013
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "shot": "dr_pool",
+   "fx": null,
+   "start": 13.013,
+   "end": 14.52,
+   "parts": [
+    {
+     "kind": "punch",
+     "start": 13.013,
+     "end": 14.52
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "shot": "dr_mom",
+   "fx": null,
+   "start": 14.52,
+   "end": 15.673,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 14.52,
+     "end": 15.673
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "shot": "dr_cake",
+   "fx": null,
+   "start": 15.673,
+   "end": 17.173,
+   "parts": [
+    {
+     "kind": "punch",
+     "start": 15.673,
+     "end": 17.173
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "shot": "dr_eat",
+   "fx": null,
+   "start": 17.173,
+   "end": 18.432,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 17.173,
+     "end": 18.432
+    }
+   ]
+  },
+  {
+   "i": 14,
+   "shot": "dr_last",
+   "fx": null,
+   "start": 18.432,
+   "end": 19.785,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 18.432,
+     "end": 19.785
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "shot": "dr_tank",
+   "fx": null,
+   "start": 19.785,
+   "end": 20.988,
+   "parts": [
+    {
+     "kind": "punch",
+     "start": 19.785,
+     "end": 20.988
+    }
+   ]
+  },
+  {
+   "i": 16,
+   "shot": "dr_swap",
+   "fx": null,
+   "start": 20.988,
+   "end": 22.242,
+   "parts": [
+    {
+     "kind": "shake",
+     "start": 20.988,
+     "end": 22.242
+    }
+   ]
+  },
+  {
+   "i": 17,
+   "shot": "dr_opens",
+   "fx": null,
+   "start": 22.242,
+   "end": 23.531,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 22.242,
+     "end": 23.531
+    }
+   ]
+  },
+  {
+   "i": 18,
+   "shot": "dr_room",
+   "fx": null,
+   "start": 23.531,
+   "end": 25.657,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 23.531,
+     "end": 25.657
+    }
+   ]
+  },
+  {
+   "i": 19,
+   "shot": "dr_pot",
+   "fx": null,
+   "start": 25.657,
+   "end": 26.864,
+   "parts": [
+    {
+     "kind": "punch",
+     "start": 25.657,
+     "end": 26.864
+    }
+   ]
+  },
+  {
+   "i": 20,
+   "shot": "dr_end",
+   "fx": null,
+   "start": 26.864,
+   "end": 29.288,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 26.864,
+     "end": 29.288
+    }
+   ]
+  }
+ ]
+}
