@@ -284,255 +284,410 @@ const SHOTSJ = {
 };
 const SHOTS = SHOTSJ;
 
-// ===== JOHN & TANK: "OPPOSITE TOWN" (8 Dec 2026) — a town where everything works backwards. Prefix: op. Needs town_base.js + jt_world.js
-const OX = 3500, OZ = 0;
-const opP = (x, y, z) => V(OX + x, y, OZ + z);
-const opAt = (o, x, z, ry = 0, y = 0) => { o.visible = true; o.position.set(OX + x, y, OZ + z); o.rotation.set(0, ry, 0); return o; };
-const opCam = (p, l, fov = 44) => { const f = 1.4; return rig(opP(l[0] + (p[0] - l[0]) * f, p[1] + (p[1] - l[1]) * 0.15, l[2] + (p[2] - l[2]) * f), opP(l[0], l[1], l[2]), fov); };
-
-// ---------------------------------------------------------------- the plaza
-const opG = new THREE.Group(); scene.add(opG);
-const opGrass = B(260, 0.2, 260, M('#6cbf4b', { roughness: 1 }), OX, -0.1, OZ - 40, opG);
-B(120, 0.22, 16, M('#5c6370', { roughness: 0.9 }), OX, 0, OZ + 2, opG);                       // road
-for (let i = 0; i < 12; i++) B(4, 0.05, 0.6, M('#f9d835'), OX - 50 + i * 9, 0.13, OZ + 2, opG);    // road dashes
-B(120, 0.3, 7, M('#d7d2c4', { roughness: 0.9 }), OX, 0.05, OZ - 6.5, opG);                    // sidewalk
-const opHouseCols = ['#ef5350', '#fdd835', '#42a5f5', '#ab47bc', '#ff9800', '#26a69a'];
-opHouseCols.forEach((c, i) => { const g = new THREE.Group(); opG.add(g); const h = 11 + (i % 3) * 3;
-  B(12, h, 9, M(c), 0, h / 2, 0, g); B(12.8, 1, 9.8, M('#455a64'), 0, h + 0.5, 0, g); B(2.4, 4, 0.2, M('#4e342e'), 0, 2, 4.6, g);
-  B(2.6, 2.6, 0.2, M('#b3e5fc'), -3.6, h * 0.6, 4.6, g); B(2.6, 2.6, 0.2, M('#b3e5fc'), 3.6, h * 0.6, 4.6, g);
-  g.position.set(OX - 38 + i * 15.5, 0, OZ - 22); });
-for (let i = 0; i < 8; i++) { const t = new THREE.Group(); opG.add(t); Cy(0.4, 0.5, 3, M('#6d4c41'), 0, 1.5, 0, t, 8); Sp(2.2, M('#388e3c'), 0, 4.2, 0, t, 10); t.position.set(OX - 56 + i * 16, 0, OZ - 11); }
-
-// ---------------------------------------------------------------- upside-down props
-// hot ice cream cart
-const opCart = new THREE.Group(); scene.add(opCart);
-{ R(5.0, 2.6, 3.0, M('#fafafa'), 0, 1.5, 0, opCart, 0.15); R(5.2, 0.4, 3.2, M('#e53935'), 0, 2.9, 0, opCart, 0.1);
-  for (let i = 0; i < 6; i++) B(0.85, 0.3, 3.8, M(i % 2 ? '#ffffff' : '#e53935'), -2.1 + i * 0.85, 5.6, 0, opCart);
-  B(0.18, 2.8, 0.18, M('#8d6e63'), -2.3, 4.2, 1.6, opCart); B(0.18, 2.8, 0.18, M('#8d6e63'), 2.3, 4.2, 1.6, opCart);
-  const lbl = textSprite('HOT ICE CREAM', { w: 4.6, color: '#ffffff', bg: null, font: 'bold 96px DejaVu Sans, sans-serif', stroke: '#b71c1c' }); lbl.visible = true; lbl.position.set(0, 4.5, 1.9); opCart.add(lbl);
-  for (const w of [-1.8, 1.8]) { Cy(0.7, 0.7, 0.4, M('#212121'), w, 0.7, 1.7, opCart, 14).rotation.x = Math.PI / 2; } }
-const opCone = new THREE.Group(); scene.add(opCone);
-{ const cn = mesh(new THREE.ConeGeometry(0.5, 1.3, 12), M('#d9a05b')); cn.rotation.x = Math.PI; cn.position.y = 0.65; opCone.add(cn);
-  Sp(0.62, M('#ff7043', { emissive: '#ff3d00', emissiveIntensity: 0.5 }), 0, 1.5, 0, opCone, 14); Sp(0.45, M('#ffab40', { emissive: '#ff6d00', emissiveIntensity: 0.5 }), 0, 2.1, 0, opCone, 14); }
-const opSteam = []; for (let i = 0; i < 6; i++) { const s = Sp(0.28, M('#ffffff', { transparent: true, opacity: 0.6 }), 0, 0, 0, scene, 8); s.visible = false; opSteam.push(s); }
-// rain that falls UP
-const opRain = []; for (let i = 0; i < 70; i++) { const d = B(0.12, 0.9, 0.12, M('#4fc3f7', { emissive: '#0288d1', emissiveIntensity: 0.4 }), 0, 0, 0, scene); d.visible = false; opRain.push(d); }
-const opCloud = new THREE.Group(); scene.add(opCloud); [[-6, 0], [0, 0.6], [6, 0], [-2, -0.8], [3, -0.6]].forEach(([x, y]) => Sp(3.2, M('#8e9aa8'), x, y, 0, opCloud, 12));
-const opUmb = new THREE.Group(); scene.add(opUmb);
-{ const dome = mesh(new THREE.SphereGeometry(2.0, 18, 8, 0, 6.283, 0, 1.45), M('#e53935', { side: THREE.DoubleSide })); dome.position.y = 0.2; opUmb.add(dome); Cy(0.08, 0.08, 3.2, M('#6d4c41'), 0, 1.9, 0, opUmb, 6); }
-// STOP / GO sign
-const opSign = new THREE.Group(); scene.add(opSign);
-{ Cy(0.14, 0.14, 4.6, M('#9e9e9e'), 0, 2.3, 0, opSign, 8); Cy(1.35, 1.35, 0.2, M('#d32f2f'), 0, 5.2, 0, opSign, 8).rotation.x = Math.PI / 2;
-  const st = textSprite('STOP', { w: 2.6, color: '#ffffff', bg: null, font: 'bold 140px DejaVu Sans, sans-serif', stroke: '#7f0000' }); st.visible = true; st.position.set(0, 5.2, 0.3); opSign.add(st); }
-const opGoTxt = textSprite('GO GO GO!', { w: 4, color: '#2e7d32', bg: '#ffffff' });
-// trophy + sash
-const opTrophy = new THREE.Group(); scene.add(opTrophy);
-{ const gm = M('#ffca28', { metalness: 0.8, roughness: 0.25, emissive: '#ff8f00', emissiveIntensity: 0.25 }); Cy(0.35, 0.6, 0.5, gm, 0, 0.25, 0, opTrophy, 12); Cy(0.12, 0.12, 0.8, gm, 0, 0.9, 0, opTrophy, 8); Cy(0.8, 0.35, 1.0, gm, 0, 1.8, 0, opTrophy, 14); }
-const opCrown = new THREE.Group(); scene.add(opCrown);
-{ const gm = M('#ffca28', { metalness: 0.8, roughness: 0.25, emissive: '#ff8f00', emissiveIntensity: 0.3 }); Cy(0.7, 0.7, 0.5, gm, 0, 0, 0, opCrown, 12); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; const sp = mesh(new THREE.ConeGeometry(0.18, 0.55, 5), gm); sp.position.set(Math.cos(a) * 0.55, 0.5, Math.sin(a) * 0.55); opCrown.add(sp); } }
-const opBanner = textSprite('NEW MAYOR!', { w: 5.4, color: '#ffffff', bg: null, font: 'bold 120px DejaVu Sans, sans-serif', stroke: '#6a1b9a' });
-const opStart = textSprite('OPPOSITE TOWN', { w: 6.4, color: '#ffffff', bg: null, font: 'bold 120px DejaVu Sans, sans-serif', stroke: '#e65100' });
-const opCoins = []; for (let i = 0; i < 5; i++) { const c = Cy(0.5, 0.5, 0.12, M('#ffca28', { metalness: 0.8, roughness: 0.25, emissive: '#ff8f00', emissiveIntensity: 0.3 }), 0, 0, 0, scene, 14); c.rotation.x = Math.PI / 2; c.visible = false; opCoins.push(c); }
-const opOw = textSprite('HOT!', { w: 3.4, color: '#ffe14d', bg: null, font: 'bold 150px DejaVu Sans, sans-serif', stroke: '#b71c1c' });
-
-// ---------------------------------------------------------------- cast
-const opMayor = makeRbx({ skin: '#e0ac84', shirt: '#2a2a35', shirtStyle: 'tee', sleeves: 'long', pants: '#1c1c24', shoes: '#111', hair: '#222', hairStyle: 'spiky', hatColor: '#15151c', face: { mustache: true } }); scene.add(opMayor);
-const opVendor = makeRbx({ skin: '#c68a5b', shirt: '#fafafa', shirtStyle: 'apron', pants: '#37474f', shoes: '#3e2723', hair: '#4e342e', hairStyle: 'curly', face: { mustache: true } }); scene.add(opVendor);
-const opKid = makeRbx({ skin: '#f2c49b', shirt: '#fdd835', shirtStyle: 'tee', pants: '#1565c0', hair: '#ffb74d', hairStyle: 'spiky', scale: 0.75 }); scene.add(opKid);
-const opCrowd = [
-  makeRbx({ skin: '#8d5a3c', shirt: '#e91e63', pants: '#263238', hair: '#111', hairStyle: 'curly' }),
-  makeRbx({ skin: '#f2c49b', shirt: '#43a047', pants: '#37474f', hair: '#6d4c41', hairStyle: 'spiky' }),
-  makeRbx({ skin: '#e0ac84', shirt: '#7e57c2', pants: '#212121', hair: '#212121', hairStyle: 'spiky' }),
-  makeRbx({ skin: '#c68a5b', shirt: '#fb8c00', pants: '#1a237e', hair: '#3e2723', hairStyle: 'curly' })]; opCrowd.forEach(c => scene.add(c));
-const OPCAST = [opMayor, opVendor, opKid, ...opCrowd];
-const OPPROPS = [opCart, opCone, ...opSteam, ...opRain, opCloud, opUmb, opSign, opGoTxt, opTrophy, opCrown, opBanner, opStart, opOw, ...opCoins];
-
-function resetN() {
-  JT.visible = false; sign.visible = false; JTCAST.forEach(c => { c.visible = false; }); OPCAST.forEach(c => { c.visible = false; }); OPPROPS.forEach(o => { o.visible = false; o.rotation.set(0, 0, 0); if (o.scale) o.scale.set(o.userData.s0 || 1, o.userData.s0 || 1, o.userData.s0 || 1); });
-  opCart.visible = false;
-  env({ x: OX, z: OZ, sunC: '#fff0cf', sunI: 3.2, hemiI: 1.2, exp: 1.05, top: '#3f86e0', mid: '#9cc8f2', bot: '#ffe9c4', fog: '#dbe7f3', fogN: 60, fogF: 280, sunOff: [-26, 28, 24] });
+// ===== JON & TANK long video: "A Night in the Haunted School" (16:9)
+const CLX = -80, CFX = -160, GYX = -240;
+const HWS = new THREE.Group(); scene.add(HWS);
+const night = (x = 0, z = 0, o = {}) => env({ x, z, sunC: '#7d93d6', sunI: 0.3, hemiI: 0.32, exp: 1.15, top: '#05081a', mid: '#0e1636', bot: '#1b1a33', fog: '#0b1020', fogN: 18, fogF: 90, sunOff: [-20, 30, 10], ...o });
+const dayIn = (x = 0, z = 0, o = {}) => env({ x, z, sunI: 1.6, hemiI: 1.5, exp: 1.08, sunOff: [-6, 40, 8], fog: '#f1e7cf', fogN: 60, fogF: 160, ...o });
+// hallway ceiling lights (switch off at night)
+const hallLamps = []; JT.traverse(o => { if (o.material && o.material.emissiveIntensity === 1.2) hallLamps.push(o); });
+const lampsOn = (on) => hallLamps.forEach(o => o.material.emissiveIntensity = on ? 1.2 : 0.02);
+// flashlight
+const flash = new THREE.SpotLight('#fff3d6', 0, 45, 0.42, 0.55, 1.2); flash.castShadow = false; scene.add(flash); scene.add(flash.target);
+const torch = new THREE.Group(); scene.add(torch); Cy(0.14, 0.14, 0.7, M('#212121', { metalness: 0.5 }), 0, 0, 0, torch, 10).rotation.x = Math.PI / 2;
+function flashOn(who = jon, power = 80) { who.updateMatrixWorld(true); const el = who.userData.armR.userData.elbow; const p = el.localToWorld(V(0, -1.2, 0.5)); const tg = el.localToWorld(V(0, -1.2, 12));
+  torch.visible = true; torch.position.copy(p); torch.lookAt(tg); flash.position.copy(p); flash.target.position.copy(tg); flash.intensity = power; }
+// ---------------------------------------------------------------- locker doors (open by themselves)
+const doors = [];
+{ const dm = M('#ffffff', { map: canvasTex(128, 256, (g) => { g.fillStyle = '#2f6fbf'; g.fillRect(0, 0, 128, 256); g.fillStyle = 'rgba(0,0,0,0.3)'; for (let i = 0; i < 5; i++) g.fillRect(34, 26 + i * 10, 60, 4); g.fillStyle = '#d9d9d9'; g.fillRect(14, 120, 10, 26); }), roughness: 0.4, metalness: 0.2 });
+  for (const s of [-1, 1]) for (let z = -15.5; z < 18; z += 2.9) { if (s < 0 && z > -2.5 && z < 3.5) continue; const hinge = new THREE.Group(); hinge.position.set(s * (HW - 0.72), 0.4, z - 0.66); HWS.add(hinge);
+    const d = rbox(0.06, 5.0, 1.3, dm, 0.02); d.position.set(0, 2.6, 0.65); hinge.add(d); hinge.userData.s = s; doors.push(hinge); } }
+const trash = new THREE.Group(); HWS.add(trash); Cy(0.7, 0.6, 1.8, M('#78909c', { metalness: 0.4, roughness: 0.4 }), 0, 0.9, 0, trash, 18); Cy(0.75, 0.75, 0.12, M('#546e7a', { metalness: 0.4 }), 0, 1.85, 0, trash, 18);
+const puddle = new THREE.Mesh(new THREE.CircleGeometry(2.2, 28), M('#bfe6ff', { roughness: 0.02, metalness: 0.6, transparent: true, opacity: 0.6 })); puddle.rotation.x = -Math.PI / 2; puddle.position.set(0, 0.03, 6); HWS.add(puddle);
+// ---------------------------------------------------------------- people + ghosts
+const kidA = makeRbx({ skin: '#8d5a3b', shirt: '#ff9800', shirtStyle: 'star', pants: '#3949ab', hair: '#3b2412', hairStyle: 'curly', face: { lashes: true } }); kidA.scale.setScalar(0.9); scene.add(kidA);
+const kidB = makeRbx({ shirt: '#26a69a', shirtStyle: 'stripes', pants: '#424242', hair: '#e0b25c', hairStyle: 'cap', hatColor: '#e53935', face: { freckles: true } }); kidB.scale.setScalar(0.9); scene.add(kidB);
+const janOpts = { shirt: '#607d8b', shirtStyle: 'uniform', pants: '#455a64', hairStyle: 'cap', hatColor: '#37474f', sleeves: 'long', face: { mustache: true } };
+const realJan = makeRbx(janOpts); scene.add(realJan);
+const gJan = makeRbx(janOpts), gTeach = makeRbx({ shirt: '#8e24aa', shirtStyle: 'suit', pants: '#4a148c', hair: '#bdbdbd', hairStyle: 'bun', sleeves: 'long', face: { glasses: true, lashes: true } }),
+  gLunch = makeRbx({ skin: '#c68642', shirt: '#e0e0e0', shirtStyle: 'apron', pants: '#616161', hairStyle: 'chef', face: { lashes: true } });
+const GHOSTS = [gJan, gTeach, gLunch];
+GHOSTS.forEach(g => { const gm = new THREE.MeshStandardMaterial({ color: '#e3f7ff', emissive: '#7fd7ff', emissiveIntensity: 0.55, transparent: true, opacity: 0.6, depthWrite: false, roughness: 0.4 });
+  g.traverse(o => { if (o.isMesh && !o.userData.set) { o.material = gm; o.castShadow = false; } }); g.userData.gm = gm; g.userData.face.material.opacity = 0.9;
+  const gl = new THREE.PointLight('#8fdcff', 6, 12); gl.position.y = 4; g.add(gl); g.userData.glow = gl; scene.add(g); });
+function ghost(g, x, z, ry, T, o = {}, fade = 1) { g.visible = fade > 0.01; g.position.set(x, 0.6 + Math.sin(T * 2 + x) * 0.25, z); g.rotation.set(0, ry, 0); animRbx(g, T, o);
+  g.userData.legL.rotation.x = 0.25; g.userData.legR.rotation.x = -0.15; g.userData.gm.opacity = 0.6 * fade; g.userData.face.material.opacity = 0.9 * fade; g.userData.glow.intensity = 6 * fade; g.userData.face.visible = !o.noFace; }
+const mop = new THREE.Group(); scene.add(mop); { Cy(0.07, 0.07, 4.2, M('#a1887f'), 0, -2.1, 0, mop, 8); R(1.4, 0.3, 0.6, M('#e0f7fa', { transparent: true, opacity: 0.7, emissive: '#7fd7ff', emissiveIntensity: 0.4 }), 0, -4.2, 0, mop, 0.1); }
+function holdMop(g, T) { mop.visible = true; g.updateMatrixWorld(true); const p = g.userData.armR.userData ? null : null; const h = g.userData.armR.localToWorld(V(0, -1.8, 0.3)); mop.position.copy(h); mop.rotation.set(0.35, g.rotation.y, Math.sin(T * 3) * 0.35); }
+const keys = new THREE.Group(); scene.add(keys); { const km = M('#ffd54f', { metalness: 0.8, roughness: 0.3 }); mesh(new THREE.TorusGeometry(0.25, 0.05, 8, 16), km).position.set(0, 0, 0); keys.add(mesh(new THREE.TorusGeometry(0.25, 0.05, 8, 16), km)); for (let i = 0; i < 3; i++) R(0.08, 0.5, 0.03, km, -0.15 + i * 0.15, -0.4, 0, keys, 0.02); }
+// ---------------------------------------------------------------- classroom
+function roomBox(x0, w, d, h, wallM, floorM, z0 = 0) { const g = new THREE.Group(); g.position.set(x0, 0, z0); HWS.add(g);
+  B(w, 0.2, d, floorM, 0, -0.1, 0, g); B(w, h, 0.4, wallM, 0, h / 2, -d / 2, g); B(w, h, 0.4, wallM, 0, h / 2, d / 2, g); for (const s of [-1, 1]) B(0.4, h, d, wallM, s * w / 2, h / 2, 0, g);
+  const c = B(w, 0.3, d, M('#2b2b33'), 0, h, 0, g); c.castShadow = false; return g; }
+const classWall = M('#ffffff', { map: canvasTex(256, 256, (g) => { g.fillStyle = '#d8e4c8'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#b8c7a5'; g.fillRect(0, 200, 256, 56); }, [4, 1]) });
+const woodFloor = M('#ffffff', { map: TX.wood, roughness: 0.55 });
+const classroom = roomBox(CLX, 26, 24, 10, classWall, woodFloor, 0);
+const boardCv = document.createElement('canvas'); boardCv.width = 1024; boardCv.height = 384; const boardTex = new THREE.CanvasTexture(boardCv); boardTex.colorSpace = THREE.SRGBColorSpace;
+const board = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.4), M('#ffffff', { map: boardTex, roughness: 0.9 })); board.position.set(CLX, 5.6, -11.75); HWS.add(board);
+R(9.6, 0.25, 0.4, M('#8d6e63'), CLX, 3.8, -11.6, HWS, 0.05);
+let boardKey = ''; function boardText(txt, prog = 1, color = '#f5f5f5') { const k = txt + Math.round(prog * 40); if (k === boardKey) return; boardKey = k; const g = boardCv.getContext('2d');
+  g.fillStyle = '#1f3d2b'; g.fillRect(0, 0, 1024, 384); g.strokeStyle = '#6d4c41'; g.lineWidth = 18; g.strokeRect(0, 0, 1024, 384);
+  const n = Math.round(txt.length * clamp01(prog)); g.font = 'bold 190px DejaVu Sans, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = color; const full = g.measureText(txt).width; g.fillText(txt.slice(0, n), 512 - full / 2, 200); boardTex.needsUpdate = true; }
+boardText('');
+const desks = []; { const tm = M('#c8a27a', { roughness: 0.6 }), lm = M('#616161', { metalness: 0.5, roughness: 0.4 }), cm = M('#1e88e5');
+  for (const dx of [-6, 0, 6]) for (const dz of [-3, 2, 7]) { const d = new THREE.Group(); d.position.set(CLX + dx, 0, dz); HWS.add(d); R(2.4, 0.15, 1.5, tm, 0, 2.5, 0, d, 0.05);
+    for (const [lx, lz] of [[-1, -0.6], [1, -0.6], [-1, 0.6], [1, 0.6]]) Cy(0.06, 0.06, 2.45, lm, lx, 1.25, lz, d, 6);
+    R(1.3, 0.12, 1.2, cm, 0, 1.6, 1.5, d, 0.05); R(1.3, 1.2, 0.12, cm, 0, 2.2, 2.1, d, 0.05); d.userData.p0 = d.position.clone(); desks.push(d); } }
+const tDesk = R(5, 2.4, 2, M('#8d6e63'), CLX, 1.2, -8, HWS, 0.08);
+for (const z of [-6, 2]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ color: '#7c95d6' })); w.position.set(CLX - 12.75, 6, z); w.rotation.y = Math.PI / 2; HWS.add(w); }
+const classMoon = new THREE.PointLight('#8fa7ff', 18, 40); classMoon.position.set(CLX - 9, 8, -2); scene.add(classMoon);
+// ---------------------------------------------------------------- cafeteria
+const cafeWall = M('#ffffff', { map: canvasTex(256, 256, (g) => { g.fillStyle = '#f3e1c8'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#e57373'; g.fillRect(0, 180, 256, 14); }, [5, 1]) });
+const cafeFloor = M('#ffffff', { map: canvasTex(128, 128, (g) => { for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { g.fillStyle = (x + y) % 2 ? '#d7ccc8' : '#8d6e63'; g.fillRect(x * 64, y * 64, 64, 64); } }, [12, 10]), roughness: 0.4 });
+roomBox(CFX, 34, 28, 10, cafeWall, cafeFloor, 0);
+R(16, 3.0, 1.8, M('#b0bec5', { metalness: 0.5, roughness: 0.3 }), CFX, 1.5, -9.2, HWS, 0.06); R(16, 0.2, 2.0, M('#cfd8dc', { metalness: 0.6, roughness: 0.2 }), CFX, 3.05, -9.2, HWS, 0.04);
+for (const tx of [-9, 9]) for (const tz of [0, 7]) { R(8, 0.3, 2.6, M('#ff8a65'), CFX + tx, 2.4, tz, HWS, 0.06); for (const s of [-1, 1]) R(8, 0.25, 0.9, M('#5d4037'), CFX + tx, 1.4, tz + s * 2.0, HWS, 0.05); for (const lx of [-3.4, 3.4]) Cy(0.12, 0.12, 2.3, M('#616161'), CFX + tx + lx, 1.15, tz, HWS, 6); }
+const tray = R(1.6, 0.12, 1.1, M('#90a4ae'), CFX + 0.8, 3.2, -8.8, HWS, 0.04);
+const cafeLight = new THREE.PointLight('#bfe3ff', 0, 30); cafeLight.position.set(CFX, 8, -6); scene.add(cafeLight);
+// blobs with eyes (mystery meat, jelly monster, mini jellies)
+function eyesOn(parent, r, sep = 0.35, size = 0.16, y = 0.25) { for (const s of [-1, 1]) { const w = Sp(size, M('#ffffff'), s * sep * r, y * r, r * 0.92, parent, 10); Sp(size * 0.55, M('#111'), s * sep * r, y * r, r * 0.92 + size * 0.6, parent, 8); } }
+const meat = new THREE.Group(); scene.add(meat); { const m = Sp(0.5, M('#7b4a2e', { roughness: 0.5 }), 0, 0.35, 0, meat, 14); m.scale.set(1.3, 0.7, 1.1); eyesOn(meat, 0.55, 0.4, 0.13, 1.0); }
+const jellyM = M('#5be36a', { roughness: 0.15, transparent: true, opacity: 0.82, emissive: '#2db84a', emissiveIntensity: 0.35 });
+const jelly = new THREE.Group(); scene.add(jelly);
+{ for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; const b = mesh(new THREE.SphereGeometry(0.9, 18, 14), jellyM); b.position.set(Math.cos(a) * 0.8, 0.9 + (i % 2) * 0.4, Math.sin(a) * 0.6); jelly.add(b); }
+  Sp(1.3, jellyM, 0, 1.6, 0, jelly, 20); Sp(1.0, jellyM, 0, 2.7, 0, jelly, 18); eyesOn(jelly, 1.05, 0.38, 0.26, 2.65 / 1.05);
+  const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.45, 20, 0, Math.PI), M('#1b5e20')); mouth.rotation.z = Math.PI; mouth.position.set(0, 2.3, 1.0); jelly.add(mouth);
+  [[0.5, 1.2, 0.9, '#ff7043'], [-0.6, 0.7, 0.85, '#fff176'], [0.2, 2.0, 0.85, '#8d6e63']].forEach(([x, y, z, c]) => R(0.35, 0.35, 0.35, M(c), x, y, z, jelly, 0.08)); }
+const minis = []; for (let i = 0; i < 24; i++) { const g = new THREE.Group(); scene.add(g); const b = Sp(0.4, jellyM, 0, 0.4, 0, g, 12); b.scale.y = 0.85; eyesOn(g, 0.42, 0.4, 0.1, 0.9); minis.push(g); }
+// ---------------------------------------------------------------- gym
+const gymWall = M('#ffffff', { map: canvasTex(256, 256, (g) => { g.fillStyle = '#cfd8dc'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#1565c0'; g.fillRect(0, 170, 256, 30); }, [6, 1]) });
+const gymFloor = M('#ffffff', { map: canvasTex(512, 512, (g) => { for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#d9a35b' : '#cf9a52'; g.fillRect(0, i * 32, 512, 32); } g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.arc(256, 256, 70, 0, 7); g.stroke(); g.beginPath(); g.moveTo(0, 256); g.lineTo(512, 256); g.stroke(); g.strokeStyle = '#e53935'; g.strokeRect(150, 0, 212, 120); }), roughness: 0.4 });
+const gym = roomBox(GYX, 42, 36, 16, gymWall, gymFloor, 0);
+const gymWins = []; for (let i = -2; i <= 2; i++) { const w = new THREE.Mesh(new THREE.PlaneGeometry(5, 3), new THREE.MeshBasicMaterial({ color: '#2a3a7a' })); w.position.set(GYX + 20.75, 12, i * 6.5); w.rotation.y = -Math.PI / 2; HWS.add(w); gymWins.push(w); }
+for (let i = 0; i < 4; i++) R(3 + i * 0.01, 0.9, 30, M('#90a4ae'), GYX - 19 + i * 1.6, 0.45 + i * 0.9, 0, HWS, 0.05);
+const hoop = new THREE.Group(); hoop.position.set(GYX, 0, -16.6); HWS.add(hoop);
+{ Cy(0.25, 0.25, 9, M('#455a64', { metalness: 0.6 }), 0, 4.5, -1, hoop, 10); R(5, 3.2, 0.25, M('#ffffff'), 0, 10.6, 0, hoop, 0.05); R(1.8, 1.3, 0.27, M('#e53935'), 0, 10.2, 0, hoop, 0.03);
+  const rim = mesh(new THREE.TorusGeometry(0.9, 0.07, 8, 24), M('#ff6d00', { metalness: 0.5 })); rim.rotation.x = Math.PI / 2; rim.position.set(0, 9.5, 1.1); hoop.add(rim);
+  const net = mesh(new THREE.CylinderGeometry(0.9, 0.55, 1.2, 14, 1, true), new THREE.MeshStandardMaterial({ color: '#ffffff', wireframe: true })); net.position.set(0, 8.9, 1.1); hoop.add(net); }
+const ball = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 16), M('#ffffff', { map: canvasTex(256, 128, (g) => { g.fillStyle = '#ef6c00'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#212121'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 64); g.lineTo(256, 64); g.moveTo(128, 0); g.lineTo(128, 128); g.moveTo(64, 0); g.quadraticCurveTo(90, 64, 64, 128); g.moveTo(192, 0); g.quadraticCurveTo(166, 64, 192, 128); g.stroke(); }) })); ball.castShadow = true; scene.add(ball);
+const gymLight = new THREE.PointLight('#9fd0ff', 0, 60); gymLight.position.set(GYX, 12, 0); scene.add(gymLight);
+const ghostHand = new THREE.Group(); scene.add(ghostHand);
+const HDYN = [kidA, kidB, realJan, gJan, gTeach, gLunch, mop, keys, meat, jelly, ball, torch, ghostHand, ...minis];
+function resetR() {
+  sign.visible = false; HDYN.forEach(o => o.visible = false); flash.intensity = 0; lampsOn(true); classMoon.intensity = 0; cafeLight.intensity = 0; gymLight.intensity = 0;
+  doors.forEach(d => d.rotation.set(0, 0, 0)); trash.visible = false; puddle.visible = false; desks.forEach(d => { d.position.copy(d.userData.p0); d.rotation.set(0, 0, 0); });
+  jon.scale.setScalar(1); jon.userData.body.position.y = 0; hoop.position.set(GYX, 0, -16.6); hoop.rotation.set(0, 0, 0); jelly.scale.setScalar(1); gymWins.forEach(w => w.material.color.set('#2a3a7a'));
 }
-const opCart0 = () => { opCart.visible = true; opCart.position.set(OX + 6.5, 0, OZ - 5.5); opCart.rotation.y = 0; };
-const opCrowdAt = (T, cheer = 0, ex = 'happy') => opCrowd.forEach((c, i) => { opAt(c, [-5.5, -3.2, 6.8, 9.0][i], 4.2 + (i % 2) * 1.6, [0.35, 0.2, -0.2, -0.4][i]); animRbx(c, T + i, { expr: ex, cheer, talk: cheer ? 1 : 0 }); });
-const opRainUp = (T, on = 1) => opRain.forEach((d, i) => { d.visible = !!on; d.scale.set(1.7, 1.7, 1.7); const y = ((T * 7 + hash(i) * 24) % 24); d.position.set(OX - 8 + hash(i + 5) * 16, y, OZ - 1 + hash(i + 9) * 8); });
-const opSteamAt = (T, x, y, z) => opSteam.forEach((s, i) => { s.visible = true; const k = ((T * 1.4 + i / 6) % 1); s.position.set(x + Math.sin(i * 2 + T * 3) * 0.35, y + k * 2.6, z); s.scale.setScalar(0.6 + k * 1.0); s.material.opacity = 0.7 * (1 - k); });
-const opWideRig = (c = 0) => opCam([c + 2, 6.8, 26], [c + 1, 3.6, 0], 48);
-const opJonFace = (x = -1.5, fov = 36) => opCam([x + 0.8, 5.4, 10.5], [x, 4.7, 0], fov);
+const nightHall = () => { night(0, 0); lampsOn(false); };
+const atg = (o, x, z, ry = 0, y = 0) => { o.visible = true; o.position.set(x, y, z); o.rotation.set(0, ry, 0); return o; };
+function lockersOpen(t, t0 = 0, spread = 0.8) { doors.forEach((d, i) => { const k = ease((t - t0 - hash(i) * spread) / 0.25); d.rotation.y = d.userData.s * -1.7 * k + (k > 0.99 ? Math.sin(t * 7 + i) * 0.05 : 0); }); }
 
-const SHOTSOP = {
-  // 1 HOOK: "Welcome to Opposite Town! Everything works backwards!"
-  op_hook(t, T, d) { const k = clamp01(t / (d * 0.5));
-    opAt(jon, -4.5 + k * 1.2, 1.5, 0.3); animJon(jon, T, { expr: 'happy', walk: k < 1 ? 1 : 0 }); opAt(tank, 3.4, 2.4, -0.4); animTank(tank, T, { expr: 'smug', talk: 1 });
-    opStart.visible = true; opStart.position.copy(opP(-1.5, 9.5, 2)); { const s = 6.4 * pop(t, 0.1); opStart.scale.set(s, s / 2, 1); }
-    opCart0(); opCrowdAt(T); burst(OX - 1.5, 6, OZ + 2, t - 0.1, 5, 50, 0.9);
-    return { wide: opWideRig(-1), close: opCam([-0.5, 6.2, 17], [-0.5, 4.8, 2], 40) }; },
-  // 2 VENDOR: "One hot ice cream, fresh from the oven!"
-  op_vendor(t, T, d) { opCart0(); opAt(opVendor, 6.5, -2.6, 0); animRbx(opVendor, T, { expr: 'happy', talk: 1, wave: t > d * 0.4 ? 1 : 0 });
-    opAt(jon, 2.0, 1.2, 0.5); animJon(jon, T, { expr: 'happy', talk: 0, point: 1 }); opAt(tank, -2.6, 2.4, 0.4); animTank(tank, T, { expr: 'shocked' });
-    opCone.visible = true; opCone.position.copy(opP(6.0, 3.0, -1.2)); opCone.scale.setScalar(1.2); opSteamAt(T, OX + 6.0, 5.4, OZ - 1.2);
-    return { wide: opCam([4, 6.4, 20], [4, 3.4, 0], 46), close: opCam([5.6, 5.6, 9], [5.6, 4.2, -2], 38) }; },
-  // 2b PAY: the vendor pays YOU
-  op_pay(t, T, d) { opCart0(); opAt(opVendor, 6.5, -2.6, 0); animRbx(opVendor, T, { expr: 'happy', talk: 1, point: 1 });
-    opAt(jon, 2.0, 1.2, 0.5); animJon(jon, T, { expr: t > d * 0.45 ? 'happy' : 'shocked', talk: t > d * 0.45 ? 1 : 0, cheer: 0 }); opAt(tank, -2.6, 2.4, 0.4); animTank(tank, T, { expr: 'meh' });
-    opCoins.forEach((c, i) => { const k = clamp01((t - 0.1 * i) / (d * 0.5)); c.visible = k > 0; c.position.copy(opP(lerp(5.4, 2.9, k), 3.6 + Math.sin(k * 3.14) * 1.8, lerp(-1.6, 1.8, k))); c.rotation.z = T * 8; });
-    return { wide: opCam([4, 6.4, 20], [4, 3.4, 0], 46), close: opCam([4, 6.0, 15], [4, 4.0, 0], 40) }; },
-  // 3 OUCH: John bites the hot cone
-  op_hot(t, T, d) { const bite = t > d * 0.35; const k = clamp01((t - d * 0.35) / 0.25);
-    opAt(jon, -1.0, 1.0, 0); animJon(jon, T, { expr: bite ? 'scared' : 'happy', scare: bite ? 1 : 0, talk: bite ? 1 : 0 }); opAt(tank, 4.2, 2.6, -0.5); animTank(tank, T, { expr: bite ? 'laugh' : 'smug', laugh: bite ? 1 : 0 });
-    opCone.visible = true; opCone.scale.setScalar(1.2); opCone.position.copy(opP(-1.0 + 1.1, 3.3 + k * 0.8, 1.7)); opSteamAt(T, OX + 0.1, 5.8, OZ + 1.7);
-    if (bite) { opOw.visible = true; const s = 3.4 * pop(t, d * 0.35, 0.25); opOw.scale.set(s, s / 2, 1); opOw.position.copy(opP(-1.0, 7.6, 1)); }
-    return { wide: opCam([1.2, 6.2, 18], [0.8, 3.8, 1], 44), close: opCam([-0.2, 5.5, 8.6], [-0.9, 4.7, 1.2], 36), shake: opCam([1.2, 6.2, 18], [0.8, 3.8, 1], 44) }; },
-  // 4 RAIN falls UP
-  op_rain(t, T, d) { opRainUp(T); opCloud.visible = false;
-    opUmb.visible = true; opUmb.position.copy(opP(-3.2, 0.4, 3.4)); opUmb.rotation.x = Math.PI;
-    opAt(jon, 0.5, 3.0, 0.2); animJon(jon, T, { expr: 'shocked', look: Math.sin(T * 2) * 0.3 }); opAt(tank, 5.0, 2.4, -0.4); animTank(tank, T, { expr: 'smug', talk: 1, point: 0 });
-    opAt(opKid, -6, 4.6, 0.3); animRbx(opKid, T, { expr: 'happy', cheer: 1 });
-    return { wide: opCam([1, 7.0, 24], [0.5, 6.4, 0], 52), close: opCam([1.2, 6.0, 13], [0.8, 5.2, 3], 40) }; },
-  // 5 SIGN: STOP means GO (kid zooms past)
-  op_stop(t, T, d) { opSign.visible = true; opSign.position.copy(opP(2.5, 0, 0.6)); opSign.rotation.y = -0.3;
-    const x = lerp(-14, 12, clamp01(t / d)); opAt(opKid, x, 2.6, Math.PI / 2); animRbx(opKid, T, { expr: 'happy', run: 1 });
-    opAt(jon, -3.2, 3.8, 0.4); animJon(jon, T, { expr: 'sus', talk: 0 }); opAt(tank, -6.4, 4.6, 0.5); animTank(tank, T, { expr: 'meh', talk: 1 });
-    if (t > d * 0.45) { opGoTxt.visible = true; const s = 4 * pop(t, d * 0.45, 0.25); opGoTxt.scale.set(s, s / 2, 1); opGoTxt.position.copy(opP(2.5, 8.6, 1)); }
-    return { wide: opCam([0, 6.4, 22], [0.4, 3.8, 1], 46), close: opCam([-3, 5.4, 11], [-2.4, 4.6, 3.8], 38) }; },
-  // 6 SETUP: "And insults?" — John gets annoyed
-  op_insult(t, T, d) { opAt(jon, -1.2, 1.4, 0.2); animJon(jon, T, { expr: 'angry', talk: 0, scare: 0 }); opAt(tank, 4.0, 2.2, -0.5); animTank(tank, T, { expr: 'smug', talk: 1 });
-    opCrowdAt(T, 0, 'meh'); return { wide: opCam([1.2, 6.4, 18], [1, 3.8, 1], 44), close: opCam([3.0, 5.6, 14], [2.6, 4.0, 2.2], 38) }; },
-  // 7 JOHN: "I HATE this town!"
-  op_hate(t, T, d) { opAt(jon, -1.2, 1.4, 0.15); animJon(jon, T, { expr: 'angry', talk: 1, flex: t > d * 0.5 ? 1 : 0 }); opAt(tank, 4.0, 2.2, -0.5); animTank(tank, T, { expr: 'shocked' });
-    opCrowdAt(T, 0, 'shocked'); return { wide: opCam([1.2, 6.4, 18], [0.6, 3.8, 1], 44), close: opJonFace(-1.2, 34), shake: opCam([1.2, 6.4, 18], [0.6, 3.8, 1], 44) }; },
-  // 8 CHEER: everyone cheers, confetti, the mayor arrives
-  op_cheer(t, T, d) { opAt(jon, -1.2, 1.4, 0.2); animJon(jon, T, { expr: 'shocked', scare: 0 }); opAt(tank, 4.8, 2.4, -0.5); animTank(tank, T, { expr: 'meh' });
-    opCrowdAt(T, 1, 'happy'); opAt(opMayor, 2.6, 4.4, 0.2); animRbx(opMayor, T, { expr: 'happy', talk: 1, wave: 1 });
-    burst(OX - 1, 7, OZ + 1, t, 8, 70, 1.4); return { wide: opCam([1.5, 6.8, 20], [0.6, 3.8, 2], 48), close: opCam([0.4, 5.6, 14], [0.4, 4.4, 3], 40) }; },
-  // 9 MAYOR: "Thank you! You are our new mayor!" — crown + banner
-  op_mayor(t, T, d) { opAt(jon, -1.0, 1.6, 0.1); animJon(jon, T, { expr: 'shocked' }); opAt(tank, 4.8, 2.6, -0.5); animTank(tank, T, { expr: 'meh' });
-    opAt(opMayor, 2.6, 3.6, 0.35); animRbx(opMayor, T, { expr: 'happy', talk: 1, point: 1 }); opCrowdAt(T, 1, 'happy');
-    const k = ease(clamp01((t - d * 0.25) / 0.4)); opCrown.visible = true; opCrown.position.copy(opP(-1.0, 8.6 + (1 - k) * 4, 1.6)); opCrown.scale.setScalar(1.4);
-    opBanner.visible = true; { const s = 5.4 * pop(t, d * 0.35, 0.3); opBanner.scale.set(s, s / 2, 1); opBanner.position.copy(opP(-1.0, 10.6, 1.4)); }
-    burst(OX, 8, OZ + 1, t - 0.2, 8, 70, 1.4); return { wide: opCam([1.2, 7.0, 21], [0.6, 4.4, 2], 48), close: opCam([-0.8, 6.4, 11], [-0.9, 5.6, 1.6], 38) }; },
-  // 10 PUNCHLINE: Tank "Seriously?!"
-  op_end(t, T, d) { opAt(jon, -0.8, 1.8, 0.1); animJon(jon, T, { expr: 'smug', flex: 1 }); opAt(tank, 4.0, 2.6, -0.6); animTank(tank, T, { expr: 'angry', talk: 1, point: 1 });
-    opCrown.visible = true; opCrown.position.copy(opP(-0.8, 8.2, 1.8)); opCrown.scale.setScalar(1.4); opCrowdAt(T, 1, 'happy'); burst(OX, 7, OZ + 1, t, 6, 40, 1.2);
-    const r = opCam([2.4, 6.2, 17], [1.6, 4.0, 2], 44); return { wide: r, close: opCam([1.6, 5.8, 15], [1.2, 4.4, 2.2], 40) }; },
+const SHOTSH = {
+  // ---------------- day hallway
+  h_hook(t, T) { nightHall(); atg(jon, 0, ZB + 12, 0); animJon(jon, T, { expr: 'scared', talk: 1 }); jon.userData.body.position.x = Math.sin(T * 50) * 0.05; jon.userData.armR.rotation.set(-1.25, 0, 0); flashOn(jon, 60); ghost(gJan, 0.6, ZB + 6.5, 0, T, { expr: 'meh', noFace: true }); holdMop(gJan, T);
+    atg(tank, 3.4, ZB + 8, -0.25); animTank(tank, T, { expr: 'smug' });
+    const w = rig(V(0.8, 5.2, ZB + 24), V(0.6, 4.4, ZB + 9), 36); return { wide: w, close: rig(V(0.2, 5.4, ZB + 19), V(0.2, 5, ZB + 11), 28), shake: w }; },
+  h_day(t, T, d) { const k = ease(t / d); atg(jon, -1.2, 2, 0.3); animJon(jon, T, { expr: 'happy' }); atg(kidA, 1.6, 1.2, -0.7); animRbx(kidA, T, { expr: 'smug' }); atg(kidB, 3.4, 2.6, -0.9); animRbx(kidB, T, { expr: 'happy' });
+    atg(tank, -4.4, -2.0, 0.6); animTank(tank, T, { expr: 'happy' });
+    return { wide: rig(V(0, 6.5 - k, 18 - k * 3), V(0, 4, 0), 40), close: rig(V(0, 5.6, 13), V(0, 4.2, 1), 36) }; },
+  h_bet(t, T) { atg(jon, -1.2, 2, 0.6); animJon(jon, T, { expr: 'meh' }); atg(kidA, 1.6, 1.2, -0.9); animRbx(kidA, T, { expr: 'smug', talk: 1, point: 1 }); atg(kidB, 3.4, 2.6, -0.9); animRbx(kidB, T, { expr: 'scared' });
+    atg(tank, -4.4, -2.0, 0.6); animTank(tank, T, { expr: 'meh' });
+    return { wide: rig(V(-0.5, 5.2, 12), V(1.2, 4.2, 1.5), 36), close: rig(V(-1.0, 4.8, 8.5), V(1.6, 4.4, 1.2), 28) }; },
+  h_brave(t, T) { atg(jon, -1.2, 2, 0.4); animJon(jon, T, { expr: 'smug', talk: 1, flex: 1 }); atg(kidA, 1.6, 1.2, -0.9); animRbx(kidA, T, { expr: 'meh' }); atg(kidB, 3.4, 2.6, -0.9); animRbx(kidB, T, { expr: 'laugh' });
+    atg(tank, -4.4, -2.0, 0.6); animTank(tank, T, { expr: 'meh' });
+    return { wide: rig(V(0.6, 5.4, 12), V(0, 4.4, 1.5), 36), close: rig(V(0.4, 5.6, 8.5), V(-1.0, 5.0, 2), 30) }; },
+  h_list(t, T) { atg(jon, -1.2, 2, 0.4); animJon(jon, T, { expr: t > 1.2 ? 'scared' : 'smug', flex: t < 1.2 ? 1 : 0 }); if (t > 1.2) jon.position.x += Math.sin(T * 60) * 0.06; atg(kidA, 1.6, 1.2, -0.9); animRbx(kidA, T, { expr: 'laugh' }); atg(kidB, 3.4, 2.6, -0.9); animRbx(kidB, T, { expr: 'laugh', cheer: 1 });
+    atg(tank, -4.4, -2.0, 0.6); animTank(tank, T, { expr: 'smug', talk: 1 });
+    return { wide: rig(V(-0.4, 5.2, 13), V(-0.8, 4.0, 0.5), 38), close: rig(V(-0.6, 5.2, 14), V(-0.6, 4.4, 1.2), 30) }; },
+  h_locker(t, T) { const d = doors.find(x => x.userData.s < 0 && Math.abs(x.position.z + 6.6) < 1.5) || doors[1]; d.rotation.y = 1.2 - Math.min(t, 1) * 0.5;
+    atg(jon, -HW + 1.2, d.position.z + 0.66, Math.PI / 2 - 0.2); jon.scale.set(0.62, 1, 1); animJon(jon, T, { expr: 'angry', scare: 0.4 });
+    atg(tank, 3.8, d.position.z + 2.4, -1.4); animTank(tank, T, { expr: 'meh' });
+    return { wide: rig(V(2.0, 5.2, d.position.z + 9), V(-3.6, 4.0, d.position.z), 40), close: rig(V(0.2, 5.4, d.position.z + 5.2), V(-4.6, 4.8, d.position.z + 0.6), 34) }; },
+  h_trash(t, T) { trash.visible = true; trash.position.set(3.2, 0, -1.4); trash.scale.setScalar(1.2); atg(tank, 3.6, -5.6, -0.15); animTank(tank, T, { expr: t > 1.2 ? 'smug' : 'happy' });
+    const d = doors.find(x => x.userData.s < 0 && Math.abs(x.position.z + 6.6) < 1.5) || doors[1]; d.rotation.y = 0.7; atg(jon, -HW + 1.2, d.position.z + 0.66, Math.PI / 2 - 0.2); jon.scale.set(0.62, 1, 1); animJon(jon, T, { expr: 'angry' });
+    return { wide: rig(V(0.4, 5.0, 9), V(1.2, 3.2, -3.6), 40), close: rig(V(2.2, 4.0, 4.5), V(3.4, 3.0, -2.5), 32) }; },
+  h_lightsoff(t, T, d) { const off = t > d * 0.45; if (off) { nightHall(); } atg(realJan, 0.5, ZB + 5, Math.PI); animRbx(realJan, T, { expr: 'meh', walk: off ? 0 : 1 }); keys.visible = true; realJan.updateMatrixWorld(true); keys.position.copy(realJan.userData.armR.localToWorld(V(0, -2.0, 0.3)));
+    if (off) realJan.visible = false;
+    return { wide: rig(V(0, 6, 18), V(0, 4.2, ZB + 4), 40), close: rig(V(0, 6, 18), V(0, 4.2, ZB + 4), 40) }; },
+  // ---------------- night hallway
+  h_dark1(t, T) { nightHall(); atg(jon, 0, 2, 0); animJon(jon, T, { expr: 'smug', talk: 1 }); jon.userData.armR.rotation.set(-1.25, 0, 0); flashOn(jon, 70); atg(tank, 3.0, -1.6, -0.35); animTank(tank, T, { expr: 'meh' });
+    return { wide: rig(V(0.6, 5.2, 12.5), V(0.6, 4.2, 0.5), 38), close: rig(V(0.2, 5.4, 8.5), V(0, 5.0, 2), 30) }; },
+  h_lockers(t, T, d) { nightHall(); lockersOpen(t, d * 0.45); atg(jon, -0.8, 6, Math.PI); animJon(jon, T, { expr: t > d * 0.5 ? 'scared' : 'happy', scare: t > d * 0.5 ? 1 : 0 }); jon.userData.armR.rotation.set(-1.25, 0, 0); flashOn(jon, 90);
+    atg(tank, 2.2, 7.2, Math.PI); animTank(tank, T, { expr: 'shocked', scare: t > d * 0.5 ? 1 : 0 });
+    const w = rig(V(0.4, 5.8, 15), V(0, 3.8, -8), 44); return { wide: w, close: rig(V(0.4, 5.8, 13), V(0, 3.8, -8), 40), shake: w }; },
+  h_scream(t, T) { nightHall(); lockersOpen(10); atg(jon, 0, 2, 0); animJon(jon, T, { expr: 'scared', talk: 1 }); jon.userData.body.position.x = Math.sin(T * 50) * 0.06; jon.userData.armR.rotation.set(-1.25, 0, 0); flashOn(jon, 50);
+    const w = rig(V(0, 5.2, 9), V(0, 5.0, 1.5), 30); return { wide: w, close: w, shake: w }; },
+  h_wind(t, T) { nightHall(); doors.forEach((d, i) => d.rotation.y = d.userData.s * -(1.0 + Math.sin(T * 1.5 + i) * 0.5)); atg(jon, -0.8, 2, 0.2); animJon(jon, T, { expr: 'scared' }); jon.userData.armR.rotation.set(-1.25, 0, 0); flashOn(jon, 60);
+    atg(tank, 2.8, -1.4, -0.4); animTank(tank, T, { expr: 'meh' });
+    return { wide: rig(V(0.4, 5.4, 13), V(0.4, 4.2, 0), 40), close: rig(V(3.6, 4.0, 7), V(1.8, 3.0, 1.4), 32) }; },
+  h_tail(t, T) { nightHall(); lockersOpen(10); atg(tank, 1.6, -1.0, -1.45); animTank(tank, T, { expr: 'meh', walk: 0.6 }); atg(jon, 4.4, -1.4, -1.3); animJon(jon, T, { expr: 'scared', crouch: 0.5 }); jon.userData.armR.rotation.set(-1.4, 0, 0); jon.userData.armL.rotation.set(-1.4, 0, 0);
+    return { wide: rig(V(1.6, 5.0, 13), V(1.6, 3.4, -1), 38), close: rig(V(3.4, 4.4, 8), V(3.6, 3.6, -1.2), 32) }; },
+  h_hum(t, T, d) { nightHall(); lockersOpen(10); const k = ease(t / d); atg(jon, -0.8, 6, Math.PI); animJon(jon, T, { expr: 'scared' }); jon.userData.armR.rotation.set(-1.25, 0, 0); flashOn(jon, 70); atg(tank, 2.2, 7.4, Math.PI); animTank(tank, T, { expr: 'scared' });
+    mirrorLight.intensity = 4 + k * 6; mirrorLight.color.set('#8fdcff');
+    return { wide: rig(V(0.6, 5.4, 16 - k * 2), V(0, 4.6, ZB), 40), close: rig(V(0.6, 5.4, 16 - k * 2), V(0, 4.6, ZB), 34) }; },
+  h_janitor(t, T, d) { nightHall(); lockersOpen(10); const k = t / d; const jz = ZB + 2 + k * 7; ghost(gJan, 0, jz, Math.PI, T, { expr: 'meh' }); holdMop(gJan, T);
+    atg(jon, -0.8, 5, Math.PI); animJon(jon, T, { expr: 'scared', scare: 0.6 }); jon.userData.armR.rotation.set(-1.25, 0, 0); flashOn(jon, 70); atg(tank, 2.2, 6.4, Math.PI); animTank(tank, T, { expr: 'scared' });
+    return { wide: rig(V(2.0, 5.6, 14), V(0, 4.6, ZB + 5), 38), close: rig(V(1.4, 5.6, jz + 9), V(0, 5.2, jz), 32) }; },
+  h_challenge(t, T) { nightHall(); lockersOpen(10); ghost(gJan, 0, ZB + 9, Math.PI, T, { expr: 'meh' }); holdMop(gJan, T); atg(jon, -0.4, 4, Math.PI); animJon(jon, T, { expr: 'smug', talk: 1, flex: 1 });
+    atg(tank, 2.6, 5.6, Math.PI); animTank(tank, T, { expr: 'meh' });
+    return { wide: rig(V(-1.6, 5.4, -3), V(-0.2, 4.8, 4), 38), close: rig(V(-0.8, 5.6, -0.8), V(-0.4, 5.2, 4), 30) }; },
+  h_noface(t, T, d) { nightHall(); lockersOpen(10); const k = ease((t - 0.3) / 0.6); ghost(gJan, 0, ZB + 9, Math.PI * (1 - k), T, { expr: 'meh', noFace: true }); holdMop(gJan, T); atg(jon, -0.4, 4, Math.PI); animJon(jon, T, { expr: 'scared', scare: k });
+    return { wide: rig(V(0.4, 5.6, 6), V(0, 5.4, ZB + 9), 34), close: rig(V(0.3, 5.8, ZB + 14.5), V(0, 5.6, ZB + 9), 26) }; },
+  h_run(t, T) { nightHall(); lockersOpen(10); const z = -4 + t * 9; atg(jon, -0.6, z, 0); animJon(jon, T, { expr: 'scared', run: 1 }); atg(tank, 2.2, z - 3.5, 0); animTank(tank, T, { expr: 'shocked', run: 1 }); ghost(gJan, 0, z - 9, 0, T, { expr: 'meh', noFace: true }); holdMop(gJan, T);
+    return { wide: rig(V(0.4, 4.8, 21), V(0.2, 4.0, 4), 42), close: rig(V(0.4, 4.8, 21), V(0.2, 4.0, 4), 36) }; },
+  h_slip(t, T) { nightHall(); puddle.visible = true; const k = clamp01((t - 0.3) / 0.5); atg(jon, -0.4, 6 + Math.min(t, 0.5) * 2, 0, Math.sin(k * Math.PI) * 1.6); animJon(jon, T, { expr: 'shocked', scare: 1 }); jon.rotation.x = -k * 1.5;
+    const w = rig(V(5.4, 3.8, 11.5), V(0, 2.4, 7), 42); return { wide: w, close: w, shake: w }; },
+  h_carry(t, T) { nightHall(); const z = 4 + t * 1.6; atg(tank, 0, z, 0); animTank(tank, T, { expr: 'smug', stand: 1, walk: 1 }); tank.userData.armL.rotation.set(-1.25, 0, 0.3); tank.userData.armR.rotation.set(-1.25, 0, -0.3);
+    atg(jon, 0, z + 2.0, 0, 2.6); jon.rotation.set(0, Math.PI / 2, Math.PI / 2); animJon(jon, T, { expr: 'happyclosed' });
+    return { wide: rig(V(1.2, 5.2, z + 13), V(0, 4.0, z), 38), close: rig(V(0.6, 5.0, z + 9), V(0, 4.4, z + 1), 32) }; },
+  h_behind(t, T) { nightHall(); const z = 6 + t * 1.2; atg(tank, 0.4, z, 0); animTank(tank, T, { expr: 'meh', stand: 1, walk: 1 }); tank.userData.armL.rotation.set(-1.25, 0, 0.3); tank.userData.armR.rotation.set(-1.25, 0, -0.3);
+    atg(jon, 0.4, z + 2.0, 0, 2.6); jon.rotation.set(0, Math.PI / 2, Math.PI / 2); animJon(jon, T, { expr: 'scared' }); ghost(gJan, -0.4, -10, 0, T, { expr: 'meh' }); holdMop(gJan, T);
+    return { wide: rig(V(-3.6, 4.8, 17), V(0, 4.4, -4), 40), close: rig(V(-0.8, 5.2, -4), V(-0.4, 5.0, -10), 32) }; },
+  // ---------------- classroom
+  h_class(t, T) { night(CLX, 0); classMoon.intensity = 18; const z = 10 - t * 2; atg(jon, CLX + 1, z, Math.PI + 0.3); animJon(jon, T, { expr: 'scared', walk: 1 }); jon.userData.armR.rotation.set(-1.25, 0, 0); flashOn(jon, 70);
+    atg(tank, CLX + 3.6, z + 1.4, Math.PI + 0.3); animTank(tank, T, { expr: 'scared', walk: 1 });
+    return { wide: rig(V(CLX + 8, 6.4, 11), V(CLX, 3.6, -2), 44), close: rig(V(CLX + 6, 5.6, 11), V(CLX + 1.5, 4.6, z), 36) }; },
+  h_chalk(t, T, d) { night(CLX, 0); classMoon.intensity = 18; boardText('GET OUT', t / (d * 0.8), '#eaffea'); atg(jon, CLX - 3.4, 2, Math.PI + 0.3); animJon(jon, T, { expr: 'scared' }); jon.userData.armR.rotation.set(-1.0, 0, 0); flashOn(jon, 60);
+    atg(tank, CLX + 3.6, 3.6, Math.PI - 0.2); animTank(tank, T, { expr: 'scared' });
+    return { wide: rig(V(CLX + 1, 5.6, 8), V(CLX, 5.2, -11), 36), close: rig(V(CLX + 0.4, 5.6, -3), V(CLX, 5.6, -11.7), 34) }; },
+  h_read(t, T) { night(CLX, 0); classMoon.intensity = 18; boardText('GET OUT'); atg(jon, CLX - 1, -3.5, Math.PI); animJon(jon, T, { expr: 'happy', talk: 1, point: 1 });
+    return { wide: rig(V(CLX - 0.6, 5.4, -10), V(CLX - 1, 5.0, -3.5), 34), close: rig(V(CLX - 0.8, 5.4, -9), V(CLX - 1, 5.1, -3.5), 30) }; },
+  h_notwhat(t, T) { night(CLX, 0); classMoon.intensity = 18; boardText('GET OUT'); atg(tank, CLX + 3, -1.8, Math.PI - 0.3); animTank(tank, T, { expr: 'meh' }); atg(jon, CLX - 1, -3.5, Math.PI); animJon(jon, T, { expr: 'happy' });
+    return { wide: rig(V(CLX + 1.4, 4.6, -10.5), V(CLX + 1.6, 3.4, -3), 36), close: rig(V(CLX + 2.4, 4.2, -9.5), V(CLX + 2.0, 3.3, -4.4), 30) }; },
+  h_desks(t, T, d) { night(CLX, 0); classMoon.intensity = 18; boardText('GET OUT'); const k = ease(t / d); desks.forEach((dk, i) => { dk.position.y = k * (2 + hash(i) * 2) + Math.sin(T * 2 + i) * 0.3 * k; dk.rotation.set(Math.sin(T + i) * 0.3 * k, k * hash(i + 3), Math.cos(T * 1.3 + i) * 0.3 * k); });
+    atg(jon, CLX - 1, 8.0, Math.PI); animJon(jon, T, { expr: 'scared', scare: 1 }); atg(tank, CLX + 3.0, 9.6, Math.PI); animTank(tank, T, { expr: 'scared' });
+    return { wide: rig(V(CLX + 9, 6.6, 11), V(CLX, 4, -1), 44), close: rig(V(CLX + 4, 5.4, 11), V(CLX, 4.6, 2), 40) }; },
+  h_teacher(t, T, d) { night(CLX, 0); classMoon.intensity = 18; boardText('GET OUT'); const k = ease(t / d); desks.forEach((dk, i) => { dk.position.y = 3 + hash(i) * 2 + Math.sin(T * 2 + i) * 0.3; });
+    ghost(gTeach, CLX, -9.5, 0, T, { expr: 'angry' }); gTeach.position.y = -6 + k * 6.6;
+    return { wide: rig(V(CLX + 1.4, 5.2, 4), V(CLX, 5.0, -8), 38), close: rig(V(CLX + 0.6, 5.6, -1), V(CLX, 5.4, -9), 32) }; },
+  h_quiz(t, T) { night(CLX, 0); classMoon.intensity = 18; boardText('POP QUIZ!', 1, '#ffeb3b'); ghost(gTeach, CLX, -9.5, 0, T, { expr: 'angry', talk: 1, cheer: 1 }); desks.forEach((dk, i) => { dk.position.y = 3 + hash(i) * 2 + Math.sin(T * 2 + i) * 0.3; });
+    const w = rig(V(CLX + 0.6, 6.0, -2), V(CLX, 5.8, -9.5), 34); return { wide: w, close: rig(V(CLX + 0.4, 6.2, -4), V(CLX, 6.0, -9.5), 30), shake: w }; },
+  h_scariest(t, T) { night(CLX, 0); classMoon.intensity = 18; atg(jon, CLX - 1, 2, 0); animJon(jon, T, { expr: 'cry' }); jon.userData.body.position.x = Math.sin(T * 50) * 0.06; flashOn(jon, 40); atg(tank, CLX + 2.4, -1.2, -0.3); animTank(tank, T, { expr: 'laugh', laugh: 1 });
+    return { wide: rig(V(CLX + 0.4, 5.2, 11), V(CLX + 0.4, 4.2, 1), 38), close: rig(V(CLX - 0.6, 5.4, 8), V(CLX - 1, 5.0, 2), 28) }; },
+  h_q1(t, T) { night(CLX, 0); classMoon.intensity = 18; boardText('2 + 2 = ?', 1, '#ffffff'); ghost(gTeach, CLX + 2.5, -9.5, -0.3, T, { expr: 'smug', talk: 1, point: 1 });
+    return { wide: rig(V(CLX + 1.6, 5.6, 2), V(CLX + 1, 5.4, -10), 36), close: rig(V(CLX + 2.6, 5.8, -3.5), V(CLX + 2.5, 5.6, -9.5), 30) }; },
+  h_a1(t, T) { night(CLX, 0); classMoon.intensity = 18; atg(jon, CLX - 1, 2, Math.PI); animJon(jon, T, { expr: 'meh', talk: 1 }); jon.userData.armR.rotation.set(-0.3, 0, -0.5);
+    return { wide: rig(V(CLX - 0.6, 5.4, -4.5), V(CLX - 1, 5.0, 2), 32), close: rig(V(CLX - 0.8, 5.4, -3.5), V(CLX - 1, 5.1, 2), 28) }; },
+  h_faint(t, T) { night(CLX, 0); classMoon.intensity = 18; boardText('2 + 2 = 22', 1, '#ff8a80'); const k = ease((t - 0.2) / 0.6); ghost(gTeach, CLX + 2.5, -9.5, -0.3, T, { expr: 'shocked' }); gTeach.rotation.x = -k * 1.4; gTeach.position.y -= k * 1.2;
+    atg(jon, CLX - 1, 2, Math.PI); animJon(jon, T, { expr: 'happy' }); atg(tank, CLX + 3, 4, Math.PI); animTank(tank, T, { expr: 'laugh', laugh: 1 });
+    return { wide: rig(V(CLX + 8, 6.2, 9), V(CLX + 1, 4, -5), 40), close: rig(V(CLX + 6, 5.8, 4), V(CLX + 2, 4, -7), 38) }; },
+  h_tiptoe(t, T) { night(CLX, 0); classMoon.intensity = 18; boardText('2 + 2 = 22', 1, '#ff8a80'); ghost(gTeach, CLX + 2.5, -9.5, -0.3, T, { expr: 'sleepy' }); gTeach.rotation.x = -1.4; gTeach.position.y -= 1.2;
+    const x = CLX - 1 + t * 2.2; atg(jon, x, 4 + t * 1.5, 0.9); animJon(jon, T, { expr: 'meh', walk: 0.4, crouch: 0.3 }); atg(tank, x - 2.4, 1.6 + t * 1.5, 0.9); animTank(tank, T, { expr: 'smug', walk: 0.4 });
+    return { wide: rig(V(CLX - 5, 6, 11), V(CLX + 2, 3.6, 1), 44), close: rig(V(CLX - 3, 5.2, 11), V(x, 4, 4), 36) }; },
+  // ---------------- cafeteria
+  h_hungry(t, T) { night(CFX, 0); cafeLight.intensity = 14; const z = 10 - t * 2; atg(jon, CFX - 1, z, Math.PI); animJon(jon, T, { expr: 'sad', walk: 1 }); jon.userData.armR.rotation.set(-1.25, 0, 0); flashOn(jon, 70); atg(tank, CFX + 1.8, z + 2.6, Math.PI); animTank(tank, T, { expr: 'meh', walk: 1 });
+    return { wide: rig(V(CFX + 6, 6, 13), V(CFX, 4, 3), 44), close: rig(V(CFX - 0.6, 5.4, z - 6), V(CFX - 1, 5, z), 32) }; },
+  h_lunch(t, T, d) { night(CFX, 0); cafeLight.intensity = 14; const k = clamp01(t / (d * 0.6)); ghost(gLunch, CFX, -11, 0, T, { expr: 'smug' }, k); gLunch.position.y = 0.4 + Math.sin(T * 2) * 0.2;
+    atg(jon, CFX - 1, 1, Math.PI); animJon(jon, T, { expr: 'scared' }); jon.userData.armR.rotation.set(-1.25, 0, 0); flashOn(jon, 60);
+    return { wide: rig(V(CFX + 2.4, 5.4, 6), V(CFX, 4.6, -10), 38), close: rig(V(CFX + 0.8, 5.6, -3), V(CFX, 5.4, -11), 32) }; },
+  h_offer(t, T) { night(CFX, 0); cafeLight.intensity = 14; ghost(gLunch, CFX, -11, 0, T, { expr: 'happy', talk: 1 }); gLunch.position.y = 0.4; gLunch.userData.armR.rotation.set(-1.4, 0, 0); meat.visible = true; meat.position.set(CFX + 0.8, 3.3, -8.8);
+    return { wide: rig(V(CFX + 1.6, 5.4, -1), V(CFX + 0.4, 4.6, -10), 36), close: rig(V(CFX + 0.8, 5.6, -4), V(CFX + 0.3, 5.0, -10), 30) }; },
+  h_crawl(t, T, d) { night(CFX, 0); cafeLight.intensity = 14; const k = t / d; ghost(gLunch, CFX, -11, 0, T, { expr: 'happy' }); gLunch.position.y = 0.4; meat.visible = true;
+    const p = k < 0.4 ? V(CFX + 0.8 - k * 2, 3.3, -8.8 + k * 2.5) : V(CFX + 0.0, k < 0.55 ? 3.3 - (k - 0.4) * 20 : 0.05, -7.8 + Math.max(0, k - 0.4) * 8); meat.position.copy(p); meat.position.y = Math.max(0.05, p.y); meat.scale.set(1 + Math.sin(T * 10) * 0.12, 1 - Math.sin(T * 10) * 0.1, 1);
+    atg(jon, CFX - 1, 1, Math.PI); animJon(jon, T, { expr: 'shocked' }); flashOn(jon, 50);
+    return { wide: rig(V(CFX + 3.4, 3.0, -1), V(CFX + 0.3, 2.0, -7), 40), close: rig(V(CFX + 1.8, 1.8, -2.5), V(CFX, 0.8, -6), 34) }; },
+  h_jelly(t, T, d) { night(CFX, 0); cafeLight.intensity = 16; const k = ease(t / d); jelly.visible = true; jelly.position.set(CFX, 0, -5); jelly.scale.setScalar(0.3 + k * 1.9); jelly.rotation.y = Math.sin(T) * 0.2;
+    atg(jon, CFX - 1.6, 3, Math.PI); animJon(jon, T, { expr: 'scared', scare: 1 }); atg(tank, CFX + 1.6, 4.2, Math.PI); animTank(tank, T, { expr: 'shocked' });
+    return { wide: rig(V(CFX + 4, 4.8, 12.5), V(CFX, 4, -5), 44), close: rig(V(CFX + 2, 4.2, 11), V(CFX, 4.6, -5), 42) }; },
+  h_dosomething(t, T) { night(CFX, 0); cafeLight.intensity = 16; jelly.visible = true; jelly.position.set(CFX, 0, -5); jelly.scale.setScalar(2.2); atg(jon, CFX - 1.4, 2, 0.3); animJon(jon, T, { expr: 'scared', talk: 1 }); jon.userData.body.position.x = Math.sin(T * 50) * 0.06;
+    const w = rig(V(CFX - 0.4, 5.4, 9.5), V(CFX - 1.2, 5.0, 1), 34); return { wide: w, close: w, shake: w }; },
+  h_punch(t, T, d) { night(CFX, 0); cafeLight.intensity = 16; const k = ease(t / 0.5), hit = t > d * 0.7; jelly.visible = true; jelly.position.set(CFX, 0, -5); jelly.scale.set(2.2 * (hit ? 1.2 : 1), 2.2 * (hit ? 0.8 : 1), 2.2);
+    atg(tank, CFX + 0.6, 0.6, Math.PI); animTank(tank, T, { expr: 'angry', stand: k, punch: t > d * 0.55 ? 1 : 0 }); atg(jon, CFX - 3.4, 3.6, Math.PI - 0.4); animJon(jon, T, { expr: 'shocked' });
+    return { wide: rig(V(CFX + 11, 5.6, 2), V(CFX + 0.2, 4.4, -2.6), 42), close: rig(V(CFX + 9, 5.8, 1), V(CFX + 0.2, 4.8, -2.6), 36) }; },
+  h_split(t, T, d) { night(CFX, 0); cafeLight.intensity = 16; const k = ease(t / (d * 0.6)); minis.forEach((m, i) => { const a = i / minis.length * 6.283 + hash(i); const r = 1 + k * (3 + hash(i + 2) * 6); m.visible = true; m.position.set(CFX + Math.cos(a) * r, Math.sin(k * Math.PI) * 3 * hash(i + 5), -5 + Math.sin(a) * r * 0.8); m.lookAt(CFX, 0.5, 6); });
+    atg(tank, CFX + 0.6, 0.6, Math.PI); animTank(tank, T, { expr: 'shocked', stand: 1 }); atg(jon, CFX - 3.4, 3.6, Math.PI - 0.4); animJon(jon, T, { expr: 'shocked' }); burst(CFX, 2, -5, t, 6, 60, 0.9);
+    return { wide: rig(V(CFX + 3, 6.4, 12), V(CFX, 1.8, -3), 44), close: rig(V(CFX + 4, 3.8, 9), V(CFX, 1.4, -3), 42) }; },
+  h_ankles(t, T) { night(CFX, 0); cafeLight.intensity = 16; atg(jon, CFX - 1, 2, 0.2, Math.abs(Math.sin(T * 9)) * 0.6); animJon(jon, T, { expr: 'scared', scare: 1 });
+    minis.forEach((m, i) => { const a = i / minis.length * 6.283; const r = 1.3 + hash(i) * 2.4; m.visible = true; m.position.set(CFX - 1 + Math.cos(a + T * 0.8) * r, Math.abs(Math.sin(T * 8 + i)) * 0.4, 2 + Math.sin(a + T * 0.8) * r); m.lookAt(CFX - 1, 0.4, 2); });
+    return { wide: rig(V(CFX + 1.6, 3.4, 10), V(CFX - 1, 2.4, 2), 38), close: rig(V(CFX + 0.4, 2.0, 7), V(CFX - 1, 1.2, 2), 34) }; },
+  h_dance(t, T) { night(CFX, 0); cafeLight.intensity = 16; atg(jon, CFX - 1, 2, 0.2, Math.abs(Math.sin(T * 9)) * 0.5); animJon(jon, T, { expr: 'angry' }); jon.userData.legL.rotation.x = Math.sin(T * 12) * 1.1; jon.userData.legR.rotation.x = -Math.sin(T * 12) * 1.1; jon.userData.armL.rotation.set(0, 0, -1.2); jon.userData.armR.rotation.set(0, 0, 1.2);
+    minis.forEach((m, i) => { const a = i / minis.length * 6.283; const r = 2 + hash(i) * 3; m.visible = true; m.position.set(CFX - 1 + Math.cos(a) * r, Math.abs(Math.sin(T * 6 + i)) * 0.5, 2 + Math.sin(a) * r); m.lookAt(CFX - 1, 0.4, 2); });
+    atg(tank, CFX + 3.6, -1.6, -0.6); animTank(tank, T, { expr: 'laugh', laugh: 1 });
+    return { wide: rig(V(CFX + 1, 5.2, 12.5), V(CFX, 3.6, 1), 42), close: rig(V(CFX - 0.6, 5.2, 9.5), V(CFX - 1, 4.4, 2), 36) }; },
+  // ---------------- gym
+  h_gym(t, T) { night(GYX, 0); gymLight.intensity = 10; const z = 17 - Math.min(t, 1.2) * 5; atg(jon, GYX - 1, z, Math.PI); animJon(jon, T, { expr: 'scared', run: t < 1.2 ? 1 : 0 }); atg(tank, GYX + 2, z + 2, Math.PI); animTank(tank, T, { expr: 'scared', run: t < 1.2 ? 1 : 0 });
+    return { wide: rig(V(GYX + 1, 5.6, 2), V(GYX, 4, 16), 42), close: rig(V(GYX, 5.4, 6), V(GYX - 1, 4.8, 13), 34) }; },
+  h_allghosts(t, T, d) { night(GYX, 0); gymLight.intensity = 10; const k = ease(t / d); ghost(gJan, GYX - 4, -2, 0.3, T, { expr: 'meh' }); holdMop(gJan, T); ghost(gTeach, GYX, -4, 0, T, { expr: 'smug' }); ghost(gLunch, GYX + 4, -2, -0.3, T, { expr: 'happy' });
+    minis.forEach((m, i) => { m.visible = true; m.position.set(GYX - 7 + (i % 8) * 2, Math.abs(Math.sin(T * 4 + i)) * 0.3, 1 + Math.floor(i / 8) * 1.4); m.lookAt(GYX, 0.4, 12); });
+    atg(jon, GYX - 1, 11, Math.PI); animJon(jon, T, { expr: 'scared', scare: 1 }); atg(tank, GYX + 2, 12.5, Math.PI); animTank(tank, T, { expr: 'shocked' });
+    return { wide: rig(V(GYX + 6, 8 - k, 17), V(GYX, 3.5, -2), 46), close: rig(V(GYX + 3, 6.6, 16), V(GYX, 4.4, -3), 40) }; },
+  h_closer(t, T, d) { night(GYX, 0); gymLight.intensity = 10; const k = ease(t / d) * 5; ghost(gJan, GYX - 3, -2 + k, 0.3, T, { expr: 'meh' }); holdMop(gJan, T); ghost(gTeach, GYX, -4 + k, 0, T, { expr: 'smug' }); ghost(gLunch, GYX + 3, -2 + k, -0.3, T, { expr: 'happy' });
+    atg(jon, GYX - 1, 11, Math.PI); animJon(jon, T, { expr: 'scared' }); jon.userData.body.position.x = Math.sin(T * 50) * 0.05; atg(tank, GYX + 2, 12.5, Math.PI); animTank(tank, T, { expr: 'scared', scare: 1 });
+    return { wide: rig(V(GYX + 12, 5.5, 6), V(GYX, 4.4, 5), 42), close: rig(V(GYX + 3.6, 5.4, 4), V(GYX - 0.6, 5.0, 11), 32) }; },
+  h_ball(t, T) { night(GYX, 0); gymLight.intensity = 12; ghost(gJan, GYX, 5.5, 0, T, { expr: 'happy' }); gJan.userData.armR.rotation.set(-1.4, 0, 0); gJan.userData.armL.rotation.set(-1.4, 0, 0); gJan.updateMatrixWorld(true);
+    ball.visible = true; ball.position.copy(gJan.userData.armR.localToWorld(V(0.9, -1.9, 0.4))); atg(jon, GYX - 0.4, 9.2, Math.PI); animJon(jon, T, { expr: 'shocked' }); atg(tank, GYX + 2.6, 10.6, Math.PI); animTank(tank, T, { expr: 'shocked' });
+    return { wide: rig(V(GYX + 9, 5.6, 12), V(GYX + 0.4, 4.4, 6.5), 38), close: rig(V(GYX + 4, 5.2, 13), V(GYX + 0.4, 4.6, 7), 30) }; },
+  h_play(t, T) { night(GYX, 0, { hemiI: 0.6 }); gymLight.intensity = 14; ghost(gJan, GYX - 3, 2, 0.3, T, { expr: 'happy', wave: 1 }); ghost(gTeach, GYX, 0, 0, T, { expr: 'happy' }); ghost(gLunch, GYX + 3, 2, -0.3, T, { expr: 'laugh', cheer: 1 });
+    minis.forEach((m, i) => { m.visible = true; m.position.set(GYX - 7 + (i % 8) * 2, Math.abs(Math.sin(T * 6 + i)) * 0.8, 4 + Math.floor(i / 8) * 1.4); m.lookAt(GYX, 0.4, 12); });
+    atg(jon, GYX - 1, 10, Math.PI); animJon(jon, T, { expr: 'happy' }); atg(tank, GYX + 2, 11.5, Math.PI); animTank(tank, T, { expr: 'happy' });
+    return { wide: rig(V(GYX + 5, 7, 17), V(GYX, 3.6, 2), 46), close: rig(V(GYX + 6, 5.6, 15), V(GYX, 4.4, 4), 40) }; },
+  h_letsgo(t, T) { night(GYX, 0, { hemiI: 0.6 }); gymLight.intensity = 14; atg(jon, GYX - 1, 6, 0.2); animJon(jon, T, { expr: 'laugh', talk: 1, cheer: 1 }); jon.updateMatrixWorld(true); ball.visible = true; ball.position.copy(jon.userData.armR.localToWorld(V(0, -2.2, 0)));
+    atg(tank, GYX + 2.4, 3.6, -0.3); animTank(tank, T, { expr: 'happy' });
+    return { wide: rig(V(GYX, 5.4, 16), V(GYX, 4.6, 5), 38), close: rig(V(GYX - 0.6, 5.8, 13.5), V(GYX - 1, 5.4, 6), 32) }; },
+  h_miss(t, T) { night(GYX, 0, { hemiI: 0.6 }); gymLight.intensity = 14; atg(jon, GYX - 0.5, -5, Math.PI); animJon(jon, T, { expr: t % 1.2 > 0.8 ? 'sad' : 'happy', cheer: (t % 1.2) < 0.25 ? 1 : 0 });
+    const s = (t % 1.2) / 1.2, p0 = V(GYX - 0.5, 6, -5.6), top = V(GYX - 0.2 + (Math.floor(t / 1.2) % 2 ? 1.4 : -1.2), 12.5, -11), rim = V(GYX + (Math.floor(t / 1.2) % 2 ? 1.6 : -1.4), 9.6, -15.4);
+    ball.visible = true; if (s < 0.6) { const k = s / 0.6; ball.position.set(lerp(p0.x, rim.x, k), lerp(p0.y, rim.y, k) + Math.sin(k * Math.PI) * 4, lerp(p0.z, rim.z, k)); } else { const k = (s - 0.6) / 0.4; ball.position.set(rim.x + k * 3 * Math.sign(rim.x - GYX), rim.y - k * k * 9, rim.z + k * 5); }
+    ghost(gTeach, GYX + 6, -6, -0.8, T, { expr: 'laugh' }); atg(tank, GYX + 3.2, -1, -0.5); animTank(tank, T, { expr: 'laugh', laugh: 1 });
+    return { wide: rig(V(GYX + 13, 7, -3), V(GYX, 7, -10), 42), close: rig(V(GYX + 9, 7.6, -8), V(GYX, 8.6, -14), 36) }; },
+  h_dunk(t, T, d) { night(GYX, 0, { hemiI: 0.6 }); gymLight.intensity = 14; const k = clamp01(t / 0.6); const p0 = V(GYX + 0.4, 0, -6), p1 = V(GYX + 0.2, 4.6, -14.8);
+    atg(tank, 0, 0, Math.PI); tank.position.lerpVectors(p0, p1, k); tank.position.y += Math.sin(k * Math.PI) * 2; animTank(tank, T, { expr: k < 1 ? 'angry' : 'smug', stand: 1 }); tank.userData.armR.rotation.set(-Math.PI + 0.2, 0, 0);
+    ball.visible = true; tank.updateMatrixWorld(true); ball.position.copy(tank.userData.armR.userData.elbow.localToWorld(V(0, -2.0, 0)));
+    if (t > 0.65) { const h = t - 0.65; hoop.position.set(GYX + h * 2, h * h * 30, -16.6); hoop.rotation.set(h * 3, h * 2, h * 4); }
+    atg(jon, GYX - 4, -4, -0.6); animJon(jon, T, { expr: 'shocked' });
+    const w = rig(V(GYX + 11, 7, -1), V(GYX, 8, -12), 46); return { wide: w, close: rig(V(GYX + 6, 6, -6), V(GYX, 9, -15), 44), shake: w }; },
+  h_cheer(t, T) { night(GYX, 0, { hemiI: 0.6 }); gymLight.intensity = 14; ghost(gJan, GYX - 4, -2, 0.3, T, { expr: 'laugh', cheer: 1 }); ghost(gTeach, GYX, -4, 0, T, { expr: 'laugh', cheer: 1 }); ghost(gLunch, GYX + 4, -2, -0.3, T, { expr: 'laugh', cheer: 1 });
+    minis.forEach((m, i) => { m.visible = true; m.position.set(GYX - 7 + (i % 8) * 2, Math.abs(Math.sin(T * 7 + i)) * 1.2, 1 + Math.floor(i / 8) * 1.4); m.lookAt(GYX, 0.4, 12); });
+    atg(jon, GYX - 1, 6, 0.2); animJon(jon, T, { expr: 'laugh', cheer: 1 }); atg(tank, GYX + 2.4, 3.6, -0.3); animTank(tank, T, { expr: 'smug', flex: 1 }); burst(GYX, 7, 0, t % 1, 8, 60, 1);
+    return { wide: rig(V(GYX + 5, 7.5, 17), V(GYX, 3.8, 0), 46), close: rig(V(GYX + 2, 6, 15), V(GYX + 1, 4.6, 3), 38) }; },
+  h_clap(t, T) { night(GYX, 0, { hemiI: 0.6 }); gymLight.intensity = 14; ghost(gJan, GYX - 4, -2, 0.3, T, { expr: 'laugh' }); const c = Math.sin(T * 14) * 0.35; gJan.userData.armL.rotation.set(-1.3, 0, 0.5 + c); gJan.userData.armR.rotation.set(-1.3, 0, -0.5 - c); mop.visible = false;
+    return { wide: rig(V(GYX - 2.6, 5.6, 5), V(GYX - 4, 5.0, -2), 34), close: rig(V(GYX - 3.2, 5.6, 3.5), V(GYX - 4, 5.4, -2), 30) }; },
+  h_sunrise(t, T, d) { const k = ease(t / d); env({ x: GYX, z: 0, sunC: '#ffb070', sunI: 0.4 + k * 2.6, hemiI: 0.45 + k * 0.9, exp: 1.15, top: '#3b5fa8', mid: '#e7a77c', bot: '#ffb36b', fog: '#e9b88f', fogN: 40, fogF: 140, sunOff: [40, 14, 0] });
+    gymWins.forEach(w => w.material.color.setRGB(lerp(0.16, 1.0, k), lerp(0.23, 0.72, k), lerp(0.48, 0.38, k))); gymLight.intensity = 14 * (1 - k);
+    ghost(gJan, GYX - 4, -2, 0.3, T, { expr: 'happy' }, 1 - k); ghost(gTeach, GYX, -4, 0, T, { expr: 'happy' }, 1 - k); ghost(gLunch, GYX + 4, -2, -0.3, T, { expr: 'happy' }, 1 - k);
+    minis.forEach((m, i) => { m.visible = k < 0.8; m.position.set(GYX - 7 + (i % 8) * 2, 0, 1 + Math.floor(i / 8) * 1.4); m.scale.setScalar(Math.max(0.01, 1 - k)); });
+    atg(jon, GYX - 1, 7, Math.PI); animJon(jon, T, { expr: 'happy' }); atg(tank, GYX + 2.4, 8.4, Math.PI); animTank(tank, T, { expr: 'happy' });
+    return { wide: rig(V(GYX + 4, 6.5, 17), V(GYX, 4.4, -2), 46), close: rig(V(GYX + 2, 6.5, 16), V(GYX, 4.4, -2), 42) }; },
+  h_wave(t, T, d) { env({ x: GYX, z: 0, sunC: '#ffb070', sunI: 3.0, hemiI: 1.3, exp: 1.12, top: '#3b5fa8', mid: '#e7a77c', bot: '#ffb36b', fog: '#e9b88f', fogN: 40, fogF: 140, sunOff: [40, 14, 0] }); gymWins.forEach(w => w.material.color.set('#ffb862'));
+    ghost(gJan, GYX - 2, 0, 0.2, T, { expr: 'happy', wave: 1 }, 0.6 * (1 - t / d) + 0.05);
+    return { wide: rig(V(GYX - 1, 5.8, 8), V(GYX - 2, 5.2, 0), 34), close: rig(V(GYX - 1.4, 5.8, 6), V(GYX - 2, 5.4, 0), 30) }; },
+  h_morning(t, T) { dayIn(GYX, 0); gymWins.forEach(w => w.material.color.set('#cfe8ff')); hoop.visible = false; atg(jon, GYX, 2, 0, 0.4); jon.rotation.set(-Math.PI / 2, 0, 0.3); animJon(jon, T, { expr: 'sleepy' });
+    atg(tank, GYX + 3.4, 1, -0.5); animTank(tank, T, { expr: 'sleepy' }); tank.userData.body.position.y -= 0.6;
+    const z = 17 - t * 3; atg(kidA, GYX - 2, z, Math.PI); animRbx(kidA, T, { expr: 'shocked', walk: 1 }); atg(kidB, GYX + 0.4, z + 1, Math.PI); animRbx(kidB, T, { expr: 'shocked', walk: 1 });
+    return { wide: rig(V(GYX + 8, 8, 14), V(GYX, 1.5, 4), 40), close: rig(V(GYX - 2.6, 3.6, 7), V(GYX, 0.8, 2), 36) }; },
+  h_told(t, T) { dayIn(GYX, 0); hoop.visible = false; atg(jon, GYX, 4, 0); animJon(jon, T, { expr: 'smug', talk: 1, flex: 1 }); atg(kidA, GYX - 3.2, 7, 2.4); animRbx(kidA, T, { expr: 'meh' }); atg(kidB, GYX + 3.2, 7, -2.4); animRbx(kidB, T, { expr: 'laugh' });
+    atg(tank, GYX + 3.4, 0.4, -0.5); animTank(tank, T, { expr: 'meh' });
+    return { wide: rig(V(GYX, 5.4, 14), V(GYX, 4.4, 4), 38), close: rig(V(GYX + 0.4, 5.6, 10), V(GYX, 5.2, 4), 30) }; },
+  h_tap(t, T) { dayIn(GYX, 0); hoop.visible = false; atg(jon, GYX, 4, 0); animJon(jon, T, { expr: t > 0.6 ? 'scared' : 'smug' }); atg(realJan, GYX + 1.8, 2.8, -0.2); animRbx(realJan, T, { expr: 'angry' }); realJan.userData.armR.rotation.set(-1.25, 0, 0.35); realJan.visible = true;
+    return { wide: rig(V(GYX - 0.3, 5.3, 9.2), V(GYX + 0.1, 5.0, 3.6), 28), close: rig(V(GYX - 0.4, 5.3, 8.8), V(GYX + 0.1, 5.0, 3.6), 26) }; },
+  h_realjanitor(t, T) { dayIn(GYX, 0); hoop.visible = false; atg(jon, GYX, 4, 0); animJon(jon, T, { expr: 'scared' }); atg(realJan, GYX + 1.8, 2.8, -0.2); animRbx(realJan, T, { expr: 'angry', talk: 1 }); realJan.userData.armR.rotation.set(-1.25, 0, 0.35);
+    realJan.userData.armL.rotation.set(-0.6, 0, 0.2); keys.visible = true; realJan.updateMatrixWorld(true); keys.position.copy(realJan.userData.armL.localToWorld(V(0, -2.0, 0.3)));
+    atg(kidA, GYX - 3.2, 7, 2.4); animRbx(kidA, T, { expr: 'shocked' }); atg(kidB, GYX + 3.2, 7, -2.4); animRbx(kidB, T, { expr: 'shocked' });
+    return { wide: rig(V(GYX + 1.6, 5.6, 14), V(GYX + 0.8, 4.6, 3), 38), close: rig(V(GYX + 3.4, 6.2, 9.5), V(GYX + 1.8, 6.0, 2.8), 28) }; },
+  h_faintagain(t, T) { dayIn(GYX, 0); hoop.visible = false; const k = ease(t / 0.5); atg(jon, GYX, 4 + k * 0.8, 0, 0.4 * k); jon.rotation.x = -k * Math.PI / 2; animJon(jon, T, { expr: 'sleepy' });
+    atg(realJan, GYX + 1.8, 2.8, -0.2); animRbx(realJan, T, { expr: 'shocked' }); atg(kidA, GYX - 3.2, 7, 2.4); animRbx(kidA, T, { expr: 'laugh', cheer: 1 }); atg(kidB, GYX + 3.2, 7, -2.4); animRbx(kidB, T, { expr: 'laugh' });
+    atg(tank, GYX + 3.4, 0.4, -0.5); animTank(tank, T, { expr: 'laugh', laugh: 1 });
+    const w = rig(V(GYX + 1, 6, 15), V(GYX, 3.6, 3), 38); return { wide: w, close: w, shake: w }; },
+  h_comment(t, T) { dayIn(GYX, 0); hoop.visible = false; atg(jon, GYX - 1.6, 5.2, 0, 0.4); jon.rotation.set(-Math.PI / 2, 0, 0); animJon(jon, T, { expr: 'sleepy' }); atg(tank, GYX + 1.6, 1.6, -0.2); animTank(tank, T, { expr: 'happy', talk: 1 });
+    return { wide: rig(V(GYX + 0.6, 5.0, 14), V(GYX + 0.4, 3.4, 3), 36), close: rig(V(GYX + 1.4, 4.6, 12.5), V(GYX + 1.2, 3.4, 4.6), 32) }; },
+  h_end(t, T) { dayIn(GYX, 0); hoop.visible = false; atg(jon, GYX - 1.6, 5.2, 0, 0.4); jon.rotation.set(-Math.PI / 2, 0, 0); animJon(jon, T, { expr: 'sleepy' }); atg(tank, GYX + 1.6, 1.6, -0.2); animTank(tank, T, { expr: 'smug', stand: ease((t - 0.8) / 0.5), flex: t > 1.4 ? 1 : 0 });
+    return { wide: rig(V(GYX + 0.6, 5.4, 15), V(GYX + 0.6, 4.2, 2), 38), close: rig(V(GYX + 1.0, 5.4, 13.5), V(GYX + 1.2, 3.9, 2), 36) }; },
 };
 
-// ===== JOHN & TANK: "A giant burger fell on the town" (11 Dec 2026). Prefix: bg. Needs town_base.js + jt_world.js + opp_world.js
-// Free CC0 assets (Kenney Food Kit: burger + ketchup) loaded as glTF. John and Tank stay our own characters.
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-const bgGL = new GLTFLoader();
-const bgLoad = async (u) => { const s = (await bgGL.loadAsync(u)).scene; s.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); return s; };
-const bgSize = (o) => new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
-// ---------------------------------------------------------------- the giant burger (outside)
-const bgBurger = new THREE.Group(); scene.add(bgBurger);
-{ const m = await bgLoad('./ext/burger-cheese.glb'); const w = bgSize(m).x; m.scale.setScalar(40 / w); m.updateMatrixWorld(true);
-  const b = new THREE.Box3().setFromObject(m); const c = b.getCenter(new THREE.Vector3()); m.position.set(-c.x, -b.min.y, -c.z); bgBurger.add(m); }
-const bgShadow = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.5, depthWrite: false })); bgShadow.rotation.x = -Math.PI / 2; bgShadow.position.y = 0.3; scene.add(bgShadow);
-const bgKet = await bgLoad('./ext/bottle-ketchup.glb'); { const h = bgSize(bgKet).y; bgKet.scale.setScalar(4.6 / h); bgKet.updateMatrixWorld(true);
-  const b = new THREE.Box3().setFromObject(bgKet); const g = new THREE.Group(); bgKet.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); g.add(bgKet); scene.add(g); var bgKetG = g; }
-// ---------------------------------------------------------------- inside the burger (far away from the town, own lighting)
-const BX = -3500;
-const bgP = (x, y, z) => V(BX + x, y, z);
-const bgAt = (o, x, z, ry = 0, y = 0) => { o.visible = true; o.position.set(BX + x, y, z); o.rotation.set(0, ry, 0); return o; };
-const bgCam = (p, l, fov = 42) => rig(bgP(p[0], p[1], p[2]), bgP(l[0], l[1], l[2]), fov);
-const bgRoom = new THREE.Group(); scene.add(bgRoom);
-const bgWallM = M('#d9922f', { roughness: 0.95 }), bgFloorM = M('#e8b05a', { roughness: 0.95 });
-B(34, 0.6, 34, bgFloorM, BX, -0.3, 0, bgRoom);
-B(34, 18, 0.8, bgWallM, BX, 9, -10, bgRoom); B(0.8, 18, 34, bgWallM, BX - 12, 9, 0, bgRoom); B(0.8, 18, 34, bgWallM, BX + 12, 9, 0, bgRoom);
-const bgCeil = B(34, 0.8, 34, bgWallM, BX, 15, 0, bgRoom);
-const bgSes = new THREE.Group(); bgRoom.add(bgSes);
-for (let i = 0; i < 46; i++) { const s = Sp(0.34, M('#fff2d0', { roughness: 0.8, emissive: '#bba070', emissiveIntensity: 0.5 }), BX - 11 + hash(i) * 22, 1.5 + hash(i + 5) * 12, -9.5, bgSes, 8); s.scale.set(1, 1.5, 0.35); s.rotation.z = hash(i + 2) * 3; }
-for (let i = 0; i < 30; i++) { const s = Sp(0.34, M('#fff2d0', { roughness: 0.8, emissive: '#bba070', emissiveIntensity: 0.5 }), BX - 10 + hash(i + 40) * 20, 14.55, -8 + hash(i + 11) * 16, bgSes, 8); s.scale.set(1.5, 0.35, 1); s.rotation.y = hash(i + 4) * 3; }
-// lettuce forest
-const bgLet = new THREE.Group(); scene.add(bgLet);
-{ const cols = ['#5faf2f', '#7bc843', '#4d9a25', '#92d557']; for (let i = 0; i < 30; i++) { const x = -10.5 + hash(i) * 21, z = -8.5 + hash(i + 9) * 13; if (Math.abs(x) < 3.6 && z > -4) continue;
-  const g = new THREE.PlaneGeometry(3.4, 12.5, 6, 16); const pa = g.attributes.position; for (let k = 0; k < pa.count; k++) { const px = pa.getX(k), py = pa.getY(k); pa.setZ(k, Math.sin(py * 0.7 + i) * 0.7 + Math.sin(px * 2.3 + i) * 0.28); } g.computeVertexNormals();
-  const l = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: cols[i % 4], roughness: 0.6, side: THREE.DoubleSide })); l.position.set(BX + x, 6.1, z); l.rotation.set(0, hash(i + 3) * 3.14, (hash(i + 8) - 0.5) * 0.25); l.castShadow = true; bgLet.add(l); } }
-// cheese cave
-const bgChe = new THREE.Group(); scene.add(bgChe); const cheM = M('#ffcf2e', { roughness: 0.45 });
-{ R(32, 1.8, 30, cheM, BX, 14.3, 0, bgChe, 0.5); for (let i = 0; i < 12; i++) Cy(0.7 + hash(i) * 0.5, 0.18, 2.6 + hash(i + 3) * 3.2, cheM, BX - 10 + hash(i + 6) * 20, 12.4 - hash(i + 3) * 1.6, -7 + hash(i + 1) * 12, bgChe, 10);
-  for (let i = 0; i < 8; i++) { const s = Sp(1.3 + hash(i) * 0.9, M('#c99a1a', { roughness: 0.7 }), BX - 10 + hash(i + 2) * 20, 2 + hash(i + 7) * 10, -9.5, bgChe, 12); s.scale.z = 0.25; } }
-const bgStr = [0, 1].map(() => Cy(0.17, 0.17, 1, cheM, 0, 0, 0, scene, 8));
-function bgStrand(m, a, b, sag = 0) { const d = b.clone().sub(a); const len = d.length(); m.visible = true; m.position.copy(a).add(b).multiplyScalar(0.5); m.position.y += sag; m.scale.set(Math.max(0.35, 1.2 - len * 0.04), len, Math.max(0.35, 1.2 - len * 0.04)); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); }
-// ceiling hole + light, crumbs, bump, cheese on Tank's ears
-const bgHole = new THREE.Mesh(new THREE.CircleGeometry(1, 36), new THREE.MeshBasicMaterial({ color: '#fff6c8' })); bgHole.rotation.x = Math.PI / 2; scene.add(bgHole);
-const bgShaft = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.9, 14, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#fff1a8', transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); scene.add(bgShaft);
-const bgPanel = B(1.4, 16, 14, bgWallM, 0, 0, 0, scene); const bgLamp = new THREE.PointLight('#ffd9a0', 0, 36); scene.add(bgLamp); const bgSunL = new THREE.PointLight('#fff1c0', 0, 40); scene.add(bgSunL);
-const bgBump = Sp(2.8, M('#c27d22', { roughness: 0.9 }), BX, 14.4, -2, scene, 14); bgBump.scale.y = 0.45;
-const bgCrumbs = []; for (let i = 0; i < 36; i++) { const c = Sp(0.17, M(i % 3 ? '#e8b05a' : '#fff2d0'), 0, 0, 0, scene, 6); c.visible = false; bgCrumbs.push(c); }
-{ const ear = (x) => { const c = B(0.9, 0.12, 0.7, cheM, x, 0, 0, tank); c.visible = true; return c; }; var bgEars = [ear(-0.8), ear(0.8)]; bgEars.forEach(e => { e.visible = false; }); }
-// big words
-const bgTS = (s, stroke, w = 4.6, color = '#ffffff', px = 120) => textSprite(s, { w, color, bg: null, font: `bold ${px}px DejaVu Sans, sans-serif`, stroke });
-const bgHook = bgTS('BURGER ATTACK!', '#b71c1c', 7.0, '#ffe14d', 110), bgChomp = bgTS('CHOMP!', '#bf360c', 4.4, '#ffe14d', 140), bgCrunchT = bgTS('CRUNCH!', '#7f0000', 5.2, '#ffffff', 130), bgYum = bgTS('YUM!', '#e65100', 3.6, '#ffffff', 150), bgEek = bgTS('STUCK!', '#b71c1c', 4.0, '#ffe14d', 140);
-const bgPROPS = [bgPanel, bgBurger, bgShadow, bgKetG, bgLet, bgChe, bgHole, bgShaft, bgBump, ...bgStr, ...bgCrumbs, bgHook, bgChomp, bgCrunchT, bgYum, bgEek];
-function bgDark(wall, floor, lamp = 70) { bgRoom.visible = true; bgWallM.color.set(wall); bgFloorM.color.set(floor); bgLamp.intensity = lamp;
-  env({ x: BX, z: 0, sunC: '#ffe0b0', sunI: 0.5, hemiI: 1.0, exp: 1.1, top: '#2a1608', mid: '#2a1608', bot: '#2a1608', fog: '#2a1608', fogN: 28, fogF: 80, sunOff: [-6, 30, 12] }); }
+// ===== JOHN & TANK in Bobo's haunted school (13 Dec 2026). Prefix: bg. Needs town_base.js + jt_world.js + haunted_world.js (reuses its hall, gym, ghosts, mop, ball, hoop).
+// Story: Bobo's "Haunted Gym" (green ghost janitor, muddy footprints, shiny floor, golden mop, thing in the basement) with John narrating and Tank acting.
+// Camera convention: camera at +z looking toward -z; a character with ry = 0 faces the camera, ry = PI faces away (toward -z).
+{ const gm = gJan.userData.gm; gm.color.set('#a8ffbc'); gm.emissive.set('#2fe06a'); gm.emissiveIntensity = 0.75; gJan.scale.setScalar(1.25); gJan.userData.glow.color.set('#6dff9a'); }
+// muddy footprints
+const bgPrints = new THREE.Group(); scene.add(bgPrints);
+{ const pm = new THREE.MeshBasicMaterial({ color: '#4a2f17' });
+  for (let i = 0; i < 16; i++) { const f = new THREE.Mesh(new THREE.CircleGeometry(0.42, 14), pm); f.scale.set(0.62, 1.0, 1); f.rotation.x = -Math.PI / 2; f.position.set(GYX + (i % 2 ? 0.55 : -0.55) + Math.sin(i) * 0.15, 0.06, 17 - i * 0.65); bgPrints.add(f); } }
+// red eyes in the dark (hall)
+const bgEyes = new THREE.Group(); scene.add(bgEyes); const bgEyeList = [];
+{ const em = new THREE.MeshBasicMaterial({ color: '#ff2a2a' });
+  for (let i = 0; i < 12; i++) { const g = new THREE.Group(); for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), em); e.scale.set(1.3, 0.8, 0.6); e.position.set(s * 0.55, 0, 0); g.add(e); }
+    g.position.set(-5.2 + (i % 6) * 2.1 + (hash(i) - 0.5) * 0.8, 2.5 + Math.floor(i / 6) * 3.6 + hash(i + 4) * 1.4, ZB + 3.5 + hash(i + 8) * 2); g.userData.ph = hash(i + 2) * 6; bgEyes.add(g); bgEyeList.push(g); } }
+// angry basketball eyes
+const bgBallEyes = new THREE.Group(); ball.add(bgBallEyes);
+{ const em = new THREE.MeshBasicMaterial({ color: '#ff1a1a' }); for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), em); e.scale.set(1.5, 0.7, 0.5); e.position.set(s * 0.2, 0.12, 0.46); e.rotation.z = -s * 0.5; bgBallEyes.add(e); } }
+// tears
+const bgTears = []; { const tm = new THREE.MeshStandardMaterial({ color: '#9fe8ff', emissive: '#5fd0ff', emissiveIntensity: 0.8 }); for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), tm); m.scale.y = 1.4; scene.add(m); bgTears.push(m); } }
+// golden mop
+const bgGold = new THREE.Group(); scene.add(bgGold);
+{ const gmat = M('#ffd54f', { metalness: 0.85, roughness: 0.25, emissive: '#ffb300', emissiveIntensity: 0.25 }); Cy(0.08, 0.08, 4.2, gmat, 0, -2.1, 0, bgGold, 10); R(1.4, 0.3, 0.6, gmat, 0, -4.2, 0, bgGold, 0.1); }
+// Tank's tiny janitor cap
+const bgCap = new THREE.Group();
+{ const cm = M('#607d8b'); Cy(0.62, 0.7, 0.34, cm, 0, 0, 0, bgCap, 16); Sp(0.62, cm, 0, 0.12, 0, bgCap, 14); B(0.7, 0.07, 0.55, M('#37474f'), 0, -0.1, 0.55, bgCap); bgCap.position.set(0, 1.12, 0.2); bgCap.rotation.x = -0.1; tank.userData.neck.add(bgCap); bgCap.visible = false; }
 function resetC() {
-  bgPROPS.forEach(o => { o.visible = false; }); bgRoom.visible = false; bgSes.visible = true; bgLamp.intensity = 0; bgSunL.intensity = 0; bgEars.forEach(e => { e.visible = false; }); bgBurger.rotation.set(0, 0, 0); bgBurger.scale.setScalar(1);
+  bgPrints.visible = false; bgPrints.position.z = 0; bgEyes.visible = false; bgBallEyes.visible = false; bgGold.visible = false; bgCap.visible = false; bgTears.forEach(m => { m.visible = false; });
+  jon.userData.body.rotation.set(0, 0, 0); tank.rotation.set(0, 0, 0); kidA.userData.armR.rotation.set(0, 0, 0);
 }
-const bgTxt = (s, w, t, t0, x, y, z, inside = true) => { s.visible = true; const k = w * 1.5 * pop(t, t0, 0.25); s.scale.set(k, k / 2, 1); s.position.copy(inside ? bgP(x, y, z) : opP(x, y, z)); };
-const bgFall = (T) => { for (let i = 0; i < bgCrumbs.length; i++) { const c = bgCrumbs[i]; c.visible = true; const y = 14 - ((T * 4 + hash(i) * 14) % 14); c.position.copy(bgP(-6 + hash(i + 3) * 12, y, -4 + hash(i + 7) * 8)); } };
-const bgShakeJ = (o, a) => { o.position.x += Math.sin(performance.now() * 0 + o.position.z * 3 + a) * 0; };
+const bgGym = (hemi = 0.4) => { night(GYX, 0, { hemiI: hemi }); gymLight.intensity = 11; };
+const bgFront = (g, x, z, ry, T, o) => { atg(g, x, z, ry); return g === tank ? animTank(tank, T, o) : animJon(jon, T, o); };
 const SHOTSBG = {
-  // 1 HOOK: the burger drops on the plaza. "A burger the size of a building just fell on our town!"
-  bg_fall(t, T, d, L) { const k = clamp01(t / d); const y = lerp(17, 0, Math.pow(k, 2.0)); bgBurger.visible = true; bgBurger.position.copy(opP(0, y, -6));
-    bgShadow.visible = true; bgShadow.position.copy(opP(0, 0.3, -6)); const sr = 8 + 16 * k; bgShadow.scale.set(sr, sr, 1); bgShadow.material.opacity = 0.25 + 0.45 * k;
-    opAt(jon, -2.6, 3.4, 0.2); animJon(jon, T, { expr: 'shocked', scare: 1, hit: 1, talk: 1, look: 0 }); opAt(tank, 3.2, 4.4, -0.3); animTank(tank, T, { expr: 'shocked', scare: 1 });
-    const wide = rig(opP(0, 12, 88), opP(0, 15, -6), 50), close = rig(opP(-1, 3.6, 27), opP(-0.4, 8.5, 0), 52);
-    return { wide, close, shake: wide }; },
-  // 2 DARK: "Everything went dark. It smelled like... lunch."
-  bg_dark(t, T, d, L) { bgDark('#b87420', '#c98a35', 28); bgAt(jon, 0, 1, 0.1); animJon(jon, T, { expr: t > d * 0.5 ? 'funny' : 'scared', look: Math.sin(T * 1.6) * 0.8, talk: 1, hit: 0.6 });
-    bgLamp.position.copy(bgP(0.5, 6, 5)); bgAt(tank, 5.5, -4, 0.2); animTank(tank, T, { expr: 'meh' }); tank.visible = false;
-    return { wide: bgCam([0, 5.6, 16], [0, 4.2, 0], 44), close: bgCam([0.8, 5.4, 9.5], [0, 4.9, 1], 38) }; },
-  // 3 PLAN: "There was only one way out. I had to eat my way through!"
-  bg_plan(t, T, d, L) { bgDark('#d9922f', '#e8b05a', 60); const k = ease(clamp01(t / d)); bgAt(jon, -1.5 + k * 2.2, 1.5, -0.2 + k * 0.5); animJon(jon, T, { expr: t > d * 0.45 ? 'happy' : 'smug', talk: 1, hit: 1, point: t > d * 0.6 ? 1 : 0, flex: 0 });
-    bgLamp.position.copy(bgP(0, 7, 8)); bgFall(T * 0.3);
-    return { wide: bgCam([2.5, 6, 17], [0, 4.4, -1], 44), close: bgCam([0.4, 5.8, 10], [0.6, 4.9, 1.5], 38) }; },
-  // 4 BITE: first bite of bun, second bite
-  bg_bite(t, T, d, L) { bgDark('#d9922f', '#e8b05a', 100); const b1 = t > d * 0.15, b2 = t > d * 0.55; const bk = ease(clamp01((t - d * 0.15) / 0.3)), bk2 = ease(clamp01((t - d * 0.55) / 0.3));
-    bgPanel.visible = true; bgPanel.position.set(BX - 1.6, 8, 0);
-    bgAt(jon, 1.5 - (b1 ? 0.4 : 0) - (b2 ? 0.4 : 0), 1.2, -Math.PI / 2); animJon(jon, T, { expr: b2 || b1 ? 'happy' : 'smug', talk: 1, hit: 1 }); jon.userData.body.rotation.x = 0.1 + (b1 ? Math.sin(T * 14) * 0.05 : 0);
-    bgBump.visible = bk > 0; bgBump.material.color.set('#4a2208'); bgBump.scale.set(0.22 + 0.12 * bk2, 0.5 * bk + 0.25 * bk2 + 0.001, 0.5 * bk + 0.25 * bk2 + 0.001); bgBump.position.copy(bgP(-0.7, 5.0, 1.2));
-    bgLamp.position.copy(bgP(5, 9, 10));
-    if (b1) burst(BX - 0.4, 5, 1.2, t - d * 0.15, 4, 24, 0.7); if (b2) burst(BX - 0.8, 5, 1.2, t - d * 0.55, 4, 24, 0.7);
-    bgTxt(bgChomp, 4.4, t, d * 0.15, 0.5, 9.4, 3, true);
-    return { wide: bgCam([6.5, 5.4, 15], [-0.5, 4.6, 1], 44), close: bgCam([5, 5.2, 9.5], [-0.2, 4.9, 1.2], 36) }; },
-  // 5 LETTUCE: a forest of crunchy green
-  bg_lettuce(t, T, d, L) { bgDark('#7cc243', '#a9d86a', 80); bgLet.visible = true; bgSes.visible = false; const k = clamp01(t / d);
-    bgAt(jon, -1 + k * 2, 1.5, 0.15); animJon(jon, T, { expr: 'shocked', walk: 1, look: Math.sin(T * 2) * 0.7, talk: 1, hit: 1 }); bgLamp.position.copy(bgP(0, 8, 9));
-    bgTxt(bgChomp, 3.6, t, d * 0.3, 1.5, 8.6, 2.5, true);
-    return { wide: bgCam([0.8, 5.8, 15], [0.4, 4.6, 0], 46), close: bgCam([0.6, 5.2, 9.6], [0.2, 4.7, 1], 38) }; },
-  // 6 CHEESE: it stretched and grabbed my shoes
-  bg_cheese(t, T, d, L) { bgDark('#f6c41a', '#ffd84a', 85); bgChe.visible = true; bgSes.visible = false; const k = clamp01(t / d);
-    bgAt(jon, 0, 2, 0.2); animJon(jon, T, { expr: 'scared', scare: 0.7, walk: 1, talk: 1, hit: 1 }); jon.position.x += Math.sin(T * 9) * 0.1; bgLamp.position.copy(bgP(0, 8, 9));
-    const f = jon.position; bgStrand(bgStr[0], V(f.x - 0.5, 0.4, f.z), bgP(-4.5 - k * 1.5, 0.5, -3.5), 0.2); bgStrand(bgStr[1], V(f.x + 0.5, 0.4, f.z), bgP(4.3 + k * 1.5, 0.5, -3.2), 0.2);
-    bgTxt(bgEek, 4.0, t, d * 0.5, 0, 8.6, 2.5, true);
-    return { wide: bgCam([0, 6, 16], [0, 3.8, -0.5], 46), close: bgCam([0.6, 4.2, 9.4], [0, 3.6, 2], 40), shake: bgCam([0, 6, 16], [0, 3.8, -0.5], 46) }; },
-  // 7-8 CHEWING above: whisper, then something big eating its way down
-  bg_chew(t, T, d, L) { bgDark('#8a5518', '#a5702a', L.i === 7 ? 36 : 22); bgSes.visible = false; const k = clamp01(t / d); const rum = L.i === 8 ? 1 : 0.5;
-    bgAt(jon, -1, 1.5, 0.1); animJon(jon, T, { expr: L.i === 7 ? 'sus' : 'scared', scare: L.i === 8 ? 0.6 : 0, look: Math.sin(T * 2.4) * 0.5, talk: 1, hit: 0.6 }); bgLamp.position.copy(bgP(0, 7, 8));
-    bgBump.visible = true; bgBump.material.color.set('#3a1d07'); bgBump.position.copy(bgP(3 - k * 3.5 * (L.i === 8 ? 1 : 0.3), 14.1, -1)); bgBump.scale.set(2.6 + Math.sin(T * 7) * 0.25, 0.5, 2.2 + Math.cos(T * 6) * 0.2);
-    bgFall(T * rum);
-    return { wide: bgCam([0, 6.5, 17], [0, 7.4, 0], 50), close: bgCam([0.4, 5.6, 9.5], [0.2, 6.4, 1], 40), shake: bgCam([0, 6.5, 17], [0, 7.4, 0], 50) }; },
-  // 9 CRUNCH: the ceiling breaks, light pours in
-  bg_crunch(t, T, d, L) { bgDark('#8a5518', '#a5702a', 25); bgSes.visible = false; const go = clamp01((t - d * 0.6) / (d * 0.4)); const r = 0.1 + 4.2 * ease(go);
-    bgAt(jon, -1, 1.5, 0.1); animJon(jon, T, { expr: go > 0 ? 'shocked' : 'scared', scare: 1, look: 0, talk: 1, hit: 1 }); bgLamp.position.copy(bgP(0, 7, 8));
-    bgHole.visible = go > 0; bgHole.position.copy(bgP(1, 14.45, -1)); bgHole.scale.set(r, r, 1); bgShaft.visible = go > 0; bgShaft.position.copy(bgP(1, 7.4, -1)); bgShaft.scale.set(r * 0.9, 1, r * 0.9);
-    bgSunL.position.copy(bgP(1, 12.5, -1)); bgSunL.intensity = 160 * go; bgFall(T * 2);
-    bgBump.visible = go === 0; bgBump.material.color.set('#3a1d07'); bgBump.position.copy(bgP(1, 14.1, -1)); bgBump.scale.set(3 + Math.sin(T * 18) * 0.3, 0.5, 2.4);
-    if (go > 0) bgTxt(bgCrunchT, 5.2, t, d * 0.6, 1.5, 9.6, 2.5, true);
-    return { wide: bgCam([0, 6.5, 17], [0.4, 7.6, 0], 50), close: bgCam([0.4, 5.8, 9.5], [0.4, 6.8, 1], 42), shake: bgCam([0, 6.5, 17], [0.4, 7.6, 0], 50) }; },
-  // 10-12 TANK: "It was Tank!" / "He ate a tunnel straight to me" / "Needs ketchup."
-  bg_tank(t, T, d, L) { bgDark('#8a5518', '#a5702a', 40); bgSes.visible = false; bgHole.visible = true; bgHole.position.copy(bgP(1, 14.45, -1)); bgHole.scale.set(4.4, 4.4, 1); bgShaft.visible = true; bgShaft.position.copy(bgP(1, 7.4, -1)); bgShaft.scale.set(4, 1, 4);
-    bgSunL.position.copy(bgP(1, 12.5, -1)); bgSunL.intensity = 140; bgLamp.position.copy(bgP(0, 7, 9)); bgFall(T * 0.4);
-    const drop = L.i === 10 ? ease(clamp01(t / (d * 0.5))) : 1; bgAt(tank, 3.2, 0.5, L.i === 12 ? -0.35 : -0.6, lerp(14, 0, drop)); animTank(tank, T, { expr: L.i === 12 ? 'meh' : 'happy', talk: L.i === 12 ? 1 : 0, laugh: L.i === 10 ? 0 : 0 }); bgEars.forEach(e => { e.visible = true; });
-    tank.userData.head && 0; bgAt(jon, -2.2, 1.0, 0.7); animJon(jon, T, { expr: L.i === 10 ? 'happy' : L.i === 11 ? 'funny' : 'shocked', cheer: L.i === 10 ? 1 : 0, talk: L.i === 12 ? 0 : 1, hit: 0.6 });
-    if (L.i === 12) { bgKetG.visible = true; bgKetG.position.copy(bgP(5.6, 0, -1.6)); bgKetG.rotation.y = -0.5; }
-    if (L.i === 10 && t > d * 0.5) burst(BX + 3.2, 3.5, 0.5, t - d * 0.5, 4, 30, 0.8);
-    if (L.i === 12) return { wide: bgCam([3.4, 5.2, 17], [2.6, 3.0, 0], 44), close: bgCam([0.2, 3.4, 13], [3.3, 2.8, 0.4], 34) };
-    return { wide: bgCam([1, 6, 16], [1, 3.8, 0], 46), close: bgCam([1.4, 4.6, 13], [1.6, 3.2, 0.6], 38) }; },
+  // 1 HOOK: John smug, Tank terrified (day hall)
+  bg_smug(t, T) { dayIn(0, 0); atg(jon, 0, 2, 0); animJon(jon, T, { expr: 'smug', talk: 1, flex: t > 0.9 ? 1 : 0 }); atg(tank, 2.8, 3.4, -0.4); animTank(tank, T, { expr: 'scared', scare: 1 });
+    return { wide: rig(V(0.4, 5.4, 17), V(0.6, 4.6, 2.5), 36), close: rig(V(0.6, 5.4, 11), V(0.2, 5, 2.5), 32), shake: rig(V(0.4, 5.4, 17), V(0.6, 4.6, 2.5), 36) }; },
+  // 2 Tank runs from his own tail
+  bg_tail(t, T) { dayIn(0, 0); atg(tank, 0, 3.4, 0); animTank(tank, T, { expr: 'scared', run: 1 }); tank.rotation.y = T * 6.5; atg(jon, -3.2, 1.6, 0.5); animJon(jon, T, { expr: 'meh' });
+    return { wide: rig(V(0.3, 5.2, 15), V(0, 3.6, 3), 38), close: rig(V(0.3, 5.0, 11.5), V(0, 3.4, 3.4), 32) }; },
+  // 3-4 the dare
+  bg_dare(t, T) { dayIn(0, 0); atg(jon, -1.2, 2, 0.5); animJon(jon, T, { expr: 'laugh' }); jon.userData.body.rotation.x = 0.4 + Math.sin(T * 14) * 0.05;
+    atg(kidA, 1.8, 1.2, -0.9); animRbx(kidA, T, { expr: 'sus' }); kidA.userData.armR.rotation.set(-1.5, 0, 0.3); atg(kidB, 3.3, 2.3, -1.1); animRbx(kidB, T, { expr: 'meh' });
+    atg(tank, -3.8, 3.8, 0.5); animTank(tank, T, { expr: 'scared' });
+    return { wide: rig(V(0.8, 5.4, 15), V(0.8, 4.4, 2), 40), close: rig(V(-0.2, 5.6, 10.5), V(-1.2, 5.0, 2), 32) }; },
+  // 5 the doors lock behind us (backs to the camera, flashlight, lights die)
+  bg_door(t, T, d) { bgGym(0.35); gymLight.intensity = t > d * 0.55 ? 1.5 : 7; atg(jon, GYX - 1, 13, Math.PI); animJon(jon, T, { expr: 'smug' }); jon.userData.armR.rotation.set(-1.25, 0, 0); flashOn(jon, 70);
+    atg(tank, GYX + 1.8, 13.6, Math.PI); animTank(tank, T, { expr: 'scared' });
+    return { wide: rig(V(GYX + 0.4, 6, 17.4), V(GYX - 0.3, 4.4, 9), 42), close: rig(V(GYX + 1.2, 5.6, 16.6), V(GYX - 0.4, 4.8, 11), 34) }; },
+  // 6 free disco
+  bg_disco(t, T) { bgGym(0.35); gymLight.intensity = Math.sin(T * 18) > 0 ? 14 : 2.5; atg(jon, GYX - 1, 7, 0, Math.abs(Math.sin(T * 9)) * 0.5); animJon(jon, T, { expr: 'happy', cheer: 1 }); atg(tank, GYX - 1.6, 5.2, 0.2); animTank(tank, T, { expr: 'scared' });
+    return { wide: rig(V(GYX, 6, 17), V(GYX - 1, 4.4, 6.5), 40), close: rig(V(GYX - 0.4, 5.6, 14), V(GYX - 1, 4.8, 6.5), 32) }; },
+  // 7 the ball rolls by itself
+  bg_ball(t, T, d) { bgGym(0.35); const k = clamp01(t / d); ball.visible = true; ball.position.set(GYX - 7 + k * 14, 0.5, 11.5); ball.rotation.z = -k * 14; atg(jon, GYX - 0.8, 6, 0); animJon(jon, T, { expr: 'shocked' }); atg(tank, GYX + 2, 7, 0); animTank(tank, T, { expr: 'scared', scare: 1 });
+    return { wide: rig(V(GYX, 6, 17.4), V(GYX, 3.4, 7.5), 40), close: rig(V(GYX, 3.4, 16.6), V(GYX, 2.6, 11.5), 30) }; },
+  // 8 Tank dunks it: same dunk as the first haunted video is used (h_dunk). 9 the ball comes back, angry
+  bg_angry(t, T) { bgGym(0.35); ball.visible = true; bgBallEyes.visible = true; ball.position.set(GYX, 5 + Math.sin(T * 3) * 0.3, 8 - Math.min(t, 1.2) * 0.8); atg(jon, GYX - 0.8, 3, 0); animJon(jon, T, { expr: 'shocked', scare: 1 }); atg(tank, GYX + 2, 4, 0); animTank(tank, T, { expr: 'scared', scare: 1 });
+    return { wide: rig(V(GYX, 6, 15.4), V(GYX, 4.6, 5), 40), close: rig(V(GYX, 5.4, 12.4), V(GYX, 5, 7.5), 26) }; },
+  // 10 the mop cleans by itself
+  bg_mop(t, T) { bgGym(0.3); mop.visible = true; const mx = GYX + Math.sin(T * 3) * 2.4; mop.position.set(mx, 4.8, 14.5); mop.rotation.set(0.35, 0, Math.cos(T * 3) * 0.25); atg(jon, GYX - 1.2, 11, 0); animJon(jon, T, { expr: 'worried', scare: 0.6 }); atg(tank, GYX + 1.6, 12, 0); animTank(tank, T, { expr: 'scared', scare: 1 });
+    return { wide: rig(V(GYX, 6.4, 17.4), V(GYX, 3.4, 8), 42), close: rig(V(GYX, 3, 13.5), V(GYX + Math.sin(T * 3) * 1.5, 1.8, 6), 34) }; },
+  // 11 the janitor ghost rises behind them
+  bg_ghost(t, T, d) { bgGym(0.3); const k = ease(t / d); atg(jon, GYX - 1, 8, 0); animJon(jon, T, { expr: 'scared', scare: 1 }); atg(tank, GYX + 1.8, 8.6, 0); animTank(tank, T, { expr: 'scared', scare: 1 });
+    ghost(gJan, GYX, 1.5, 0, T, { expr: 'meh' }); gJan.position.y = lerp(-7, 0.6, k); holdMop(gJan, T);
+    return { wide: rig(V(GYX, 6.6, 17.4), V(GYX, 4.6, 3.5), 42), close: rig(V(GYX, 6, 13.5), V(GYX, 6, 1.5), 30) }; },
+  // 12 "Who walked on my clean floor?!"
+  bg_scream(t, T) { bgGym(0.3); ghost(gJan, GYX, 3, 0, T, { expr: 'angry', talk: 1 }); gJan.userData.body.position.x = Math.sin(T * 40) * 0.05; holdMop(gJan, T); atg(jon, GYX - 1.2, 9, 0); animJon(jon, T, { expr: 'scared', scare: 1 }); atg(tank, GYX + 1.8, 9.6, 0); animTank(tank, T, { expr: 'scared', scare: 1 });
+    const w = rig(V(GYX, 6.6, 16), V(GYX, 5.4, 3.5), 38); return { wide: w, close: rig(V(GYX, 7.0, 10.4), V(GYX, 6.8, 3), 24), shake: w }; },
+  // 13 muddy footprints, John looks at his shoes
+  bg_prints(t, T) { bgGym(0.5); gymLight.intensity = 14; bgPrints.visible = true; atg(jon, GYX, 7, 0); animJon(jon, T, { expr: 'worried' }); jon.userData.neck.rotation.x = 0.45; atg(tank, GYX + 2.4, 7.4, 0); animTank(tank, T, { expr: 'meh' });
+    ghost(gJan, GYX, -1, 0, T, { expr: 'angry' });
+    return { wide: rig(V(GYX, 7.5, 16.5), V(GYX, 2, 9), 44), close: rig(V(GYX, 3.4, 14), V(GYX, 1.4, 7.2), 30) }; },
+  // 14 Tank points at John (zero loyalty)
+  bg_point(t, T) { bgGym(0.4); atg(jon, GYX - 1.4, 7, 0); animJon(jon, T, { expr: 'shocked' }); atg(tank, GYX + 2.4, 7, -0.9); animTank(tank, T, { expr: 'smug', stand: 1 }); tank.userData.armR.rotation.set(-1.6, 0, -0.1);
+    ghost(gJan, GYX, 0, 0, T, { expr: 'angry' });
+    return { wide: rig(V(GYX + 0.4, 5.6, 15.4), V(GYX + 0.4, 4.4, 7), 38), close: rig(V(GYX + 1.2, 5.6, 12.4), V(GYX + 0.4, 5.0, 7), 30) }; },
+  // 15 it gets freezing: ghost looms, John shivers
+  bg_loom(t, T, d) { bgGym(0.25); const k = ease(t / d); ghost(gJan, GYX, 5.5 - k * 1.5, 0, T, { expr: 'angry' }); holdMop(gJan, T); atg(jon, GYX, 10.5, 0); animJon(jon, T, { expr: 'scared', scare: 1 }); jon.userData.body.position.x = Math.sin(T * 60) * 0.08; atg(tank, GYX + 2, 11, 0); animTank(tank, T, { expr: 'scared', scare: 1 });
+    return { wide: rig(V(GYX, 6.4, 17.4), V(GYX, 5, 6), 40), close: rig(V(GYX, 5.8, 15), V(GYX, 5.4, 9.5), 28) }; },
+  // 16 John mops, Tank dusts with his tail
+  bg_clean(t, T) { bgGym(0.8); gymLight.intensity = 14; atg(jon, GYX - 1.4 + Math.sin(T * 7) * 0.9, 8, 0); animJon(jon, T, { expr: 'happy', run: 0 }); holdMop(jon, T); jon.userData.armR.rotation.set(-0.9 + Math.sin(T * 14) * 0.4, 0, 0);
+    atg(tank, GYX + 2.2, 7.2, 0.4); animTank(tank, T, { expr: 'happy', stand: 0 }); tank.userData.tail.rotation.set(0.9, Math.sin(T * 18) * 1.1, 0); tank.rotation.y = Math.sin(T * 7) * 0.4; burst(GYX, 3, -4, (t * 1.5) % 1, 6, 40, 1);
+    return { wide: rig(V(GYX, 6.2, 16.4), V(GYX, 3.6, 7.6), 40), close: rig(V(GYX + 1, 4.8, 13), V(GYX, 3.2, 7.6), 32) }; },
+  // 17 shiny floor: the ghost sees himself
+  bg_shiny(t, T) { bgGym(1.0); gymLight.intensity = 16; ghost(gJan, GYX, 4, 0, T, { expr: 'shocked' }); burst(GYX, 3, -5, t % 1, 8, 60, 1); atg(jon, GYX - 2, 11, 0); animJon(jon, T, { expr: 'happy' }); atg(tank, GYX + 2.4, 11, 0); animTank(tank, T, { expr: 'smug' });
+    return { wide: rig(V(GYX, 6.4, 17.4), V(GYX, 3.6, 6), 42), close: rig(V(GYX, 6.2, 11.4), V(GYX, 6, 4), 28) }; },
+  // 18 the ghost cries
+  bg_cry(t, T) { bgGym(1.0); gymLight.intensity = 16; ghost(gJan, GYX, 4, 0, T, { expr: 'cry' }); gJan.userData.armR.rotation.set(-1.0, 0, -0.4); gJan.userData.armL.rotation.set(-1.0, 0, 0.4); gJan.updateMatrixWorld(true); const h = gJan.userData.head.getWorldPosition(V(0, 0, 0));
+    bgTears.forEach((m, i) => { m.visible = true; const s = ((T * 1.6 + i * 0.37) % 1), side = i % 2 ? 1 : -1; m.position.set(h.x + side * 0.55, h.y - 0.2 - s * 4, h.z + 1.0); m.scale.setScalar(1 - s * 0.4); });
+    atg(jon, GYX - 1.8, 10.5, 0); animJon(jon, T, { expr: 'sad' }); atg(tank, GYX + 1.6, 11, 0); animTank(tank, T, { expr: 'sad' });
+    return { wide: rig(V(GYX, 6.4, 17.4), V(GYX, 4.8, 5), 40), close: rig(V(GYX, 6.6, 11.6), V(GYX, 6.4, 4), 26) }; },
+  // 19 golden mop for John, tiny janitor hat for Tank
+  bg_gift(t, T) { bgGym(1.0); gymLight.intensity = 16; ghost(gJan, GYX, 4.5, 0, T, { expr: 'happy' }); gJan.userData.armR.rotation.set(-1.4, 0, 0); gJan.updateMatrixWorld(true); bgGold.visible = true; bgGold.position.copy(gJan.userData.armR.localToWorld(V(0, -2.2, 0.3))); bgGold.rotation.set(0.15, 0, 0);
+    atg(jon, GYX - 1.8, 8, 0); animJon(jon, T, { expr: 'happy', cheer: 1 }); atg(tank, GYX + 2.4, 8, 0); animTank(tank, T, { expr: 'smug', stand: 1 }); bgCap.visible = true; burst(GYX, 6, -6, t % 1, 6, 40, 1);
+    return { wide: rig(V(GYX, 6.2, 16), V(GYX, 4.6, 6), 40), close: rig(V(GYX + 1.4, 6, 13.4), V(GYX + 1, 5.4, 8), 30) }; },
+  // 20 morning: the kids open the doors
+  bg_morning(t, T) { dayIn(GYX, 0); gymWins.forEach(w => w.material.color.set('#cfe8ff')); hoop.visible = false; atg(kidA, GYX - 1.4, 14, Math.PI); animRbx(kidA, T, { expr: 'shocked' }); atg(kidB, GYX + 1.4, 14.5, Math.PI); animRbx(kidB, T, { expr: 'shocked' });
+    return { wide: rig(V(GYX, 6, -10), V(GYX, 4.4, 13), 36), close: rig(V(GYX, 5.6, -2), V(GYX, 4.8, 13), 34) }; },
+  // 21 asleep, hugging a ghost
+  bg_hug(t, T) { dayIn(GYX, 0); gymWins.forEach(w => w.material.color.set('#cfe8ff')); hoop.visible = false; atg(jon, GYX - 1.6, 5.2, 0, 0.4); jon.rotation.set(-Math.PI / 2, 0, 0); animJon(jon, T, { expr: 'happyclosed' }); jon.rotation.set(-Math.PI / 2, 0, 0);
+    ghost(gJan, GYX + 0.2, 5.5, 0, T, { expr: 'happy' }, 0.8); gJan.position.y = 1.4; gJan.rotation.set(-Math.PI / 2, 0, 0); atg(tank, GYX + 2.6, 6, 0.3); animTank(tank, T, { expr: 'happyclosed' }); bgCap.visible = true;
+    return { wide: rig(V(GYX + 1, 11, 13), V(GYX - 0.4, 1, 5.6), 40), close: rig(V(GYX + 0.6, 7.5, 10), V(GYX - 0.4, 1, 5.6), 34) }; },
+  // 22-23 the ending: eyes in the dark, "the thing in the basement is hungry"
+  bg_end(t, T, d) { nightHall(); bgEyes.visible = true; bgEyeList.forEach(g => { const b = Math.sin(T * 1.7 + g.userData.ph); g.scale.y = b > 0.93 ? 0.1 : 1; g.visible = true; }); atg(jon, -0.4, ZB + 9, 0); animJon(jon, T, { expr: 'scared', scare: 1 }); atg(tank, 2.2, ZB + 9.6, 0); animTank(tank, T, { expr: 'scared', scare: 1 }); bgCap.visible = true;
+    const k = clamp01(t / d); const w = rig(V(0.6, 5.4, ZB + 24 - k * 3), V(0.4, 4.6, ZB + 6), 38); return { wide: w, close: rig(V(0.4, 5.4, ZB + 17 - k * 2), V(0.4, 5, ZB + 6), 30), shake: w }; },
 };
 
-Object.assign(SHOTS, SHOTSOP, SHOTSBG);
+// ---------------------------------------------------------------- portrait framing: the camera is pulled back (f) and, in the gym, the actors are moved dz toward the far wall so the shots stay wide enough for 9:16
+function bgWrap(fn, dz, f, maxZ) { return function (t, T, d, L) { const r = fn.call(this, t, T, d, L);
+  if (dz) { [jon, tank, kidA, kidB, gJan, mop, ball, bgGold, ...bgTears].forEach(o => { if (o.visible) o.position.z += dz; }); if (bgPrints.visible) bgPrints.position.z = dz; flash.position.z += dz; flash.target.position.z += dz; torch.position.z += dz; }
+  const out = {}; for (const k in r) { const c = r[k]; const l = V(c.l.x, c.l.y, c.l.z + dz); const q = l.clone().add(V(c.p.x, c.p.y, c.p.z).sub(l).multiplyScalar(f)); q.z = Math.min(q.z, maxZ); out[k] = rig(q, l, c.fov * (dz ? 1.12 : 1)); }
+  return out; }; }
+const BGCFG = { bg_smug: [0, 2.4, 25.5], bg_tail: [0, 2.2, 25.5], bg_dare: [0, 2.4, 25.5], bg_door: [-12, 1.15, 17.4], bg_disco: [-12, 1.1, 17.4], bg_ball: [-12, 1.1, 17.4], bg_angry: [-12, 1.1, 17.4], bg_mop: [-12, 1.1, 17.4], bg_ghost: [-12, 1.1, 17.4], bg_scream: [-12, 1.1, 17.4],
+  bg_prints: [-12, 1.1, 17.4], bg_point: [-12, 1.1, 17.4], bg_loom: [-12, 1.1, 17.4], bg_clean: [-12, 1.1, 17.4], bg_shiny: [-12, 1.1, 17.4], bg_cry: [-12, 1.1, 17.4], bg_gift: [-12, 1.1, 17.4], bg_morning: [0, 1, 17.4], bg_hug: [-12, 1.0, 17.4], bg_end: [0, 2.0, 25] };
+for (const k in BGCFG) { const [dz, f, mz] = BGCFG[k]; SHOTSBG[k] = bgWrap(SHOTSBG[k], dz, f, mz); }
+SHOTSBG.bg_dunk = bgWrap(SHOTSH.h_dunk, 0, 1.45, 17.4);
+
+Object.assign(SHOTS, SHOTSH, SHOTSBG);
 
 // ===== frame driver
 const TL = await (await fetch('./timeline_bg1.json')).json();
