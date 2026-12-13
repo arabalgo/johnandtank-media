@@ -1,0 +1,285 @@
+{
+ "duration": 30.003,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "it_hook",
+   "fx": null,
+   "start": 0.0,
+   "end": 1.633,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 0.0,
+     "end": 1.633
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "shot": "it_coin",
+   "fx": null,
+   "start": 1.633,
+   "end": 3.006,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 1.633,
+     "end": 3.006
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "shot": "it_wall",
+   "fx": null,
+   "start": 3.006,
+   "end": 4.434,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 3.006,
+     "end": 4.434
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "shot": "it_nobody",
+   "fx": null,
+   "start": 4.434,
+   "end": 6.077,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 4.434,
+     "end": 6.077
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "shot": "it_sock",
+   "fx": null,
+   "start": 6.077,
+   "end": 7.289,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 6.077,
+     "end": 7.289
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "shot": "it_smell",
+   "fx": null,
+   "start": 7.289,
+   "end": 8.577,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 7.289,
+     "end": 8.577
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "shot": "it_bottle",
+   "fx": null,
+   "start": 8.577,
+   "end": 9.979,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 8.577,
+     "end": 9.979
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "shot": "it_lake",
+   "fx": null,
+   "start": 9.979,
+   "end": 11.166,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 9.979,
+     "end": 11.166
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "shot": "it_tomato",
+   "fx": null,
+   "start": 11.166,
+   "end": 12.95,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 11.166,
+     "end": 12.95
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "shot": "it_closed",
+   "fx": null,
+   "start": 12.95,
+   "end": 14.593,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 12.95,
+     "end": 14.593
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "shot": "it_glasses",
+   "fx": null,
+   "start": 14.593,
+   "end": 16.075,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 14.593,
+     "end": 16.075
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "shot": "it_enormous",
+   "fx": null,
+   "start": 16.075,
+   "end": 17.521,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 16.075,
+     "end": 17.521
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "shot": "it_hw",
+   "fx": null,
+   "start": 17.521,
+   "end": 18.706,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 17.521,
+     "end": 18.706
+    }
+   ]
+  },
+  {
+   "i": 14,
+   "shot": "it_tall",
+   "fx": null,
+   "start": 18.706,
+   "end": 19.97,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 18.706,
+     "end": 19.97
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "shot": "it_space",
+   "fx": null,
+   "start": 19.97,
+   "end": 21.258,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 19.97,
+     "end": 21.258
+    }
+   ]
+  },
+  {
+   "i": 16,
+   "shot": "it_mayor",
+   "fx": null,
+   "start": 21.258,
+   "end": 22.952,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 21.258,
+     "end": 22.952
+    }
+   ]
+  },
+  {
+   "i": 17,
+   "shot": "it_lives",
+   "fx": null,
+   "start": 22.952,
+   "end": 24.206,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 22.952,
+     "end": 24.206
+    }
+   ]
+  },
+  {
+   "i": 18,
+   "shot": "it_tank",
+   "fx": null,
+   "start": 24.206,
+   "end": 26.505,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 24.206,
+     "end": 26.505
+    }
+   ]
+  },
+  {
+   "i": 19,
+   "shot": "it_feast",
+   "fx": null,
+   "start": 26.505,
+   "end": 27.647,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 26.505,
+     "end": 27.647
+    }
+   ]
+  },
+  {
+   "i": 20,
+   "shot": "it_end",
+   "fx": null,
+   "start": 27.647,
+   "end": 30.003,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 27.647,
+     "end": 30.003
+    }
+   ]
+  }
+ ]
+}
