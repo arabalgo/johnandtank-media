@@ -560,6 +560,56 @@ window.preRender = (T) => { return; for (const [s, o] of [[cbTagJ, jon], [cbTagT
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(14, 14); t.anisotropy = 8;
   MAT.grass.map = t; MAT.grass.color.set('#ffffff'); MAT.grass.roughness = 0.95; MAT.grass.needsUpdate = true; }
 
+// ---------------------------------------------------------------- BOBO-STYLE DETAILED BACKDROP (Fikri 13 Dec: "full of detail like Bobo's world"): houses, fences, flowers, lamps, swings, balloons, pond, hills, rainbow
+{
+  const X = (x) => PK + x, c = (h) => M(h, { roughness: 0.7 });
+  // far hills + mountains + rainbow
+  for (const [x, z, r, col] of [[-90, -110, 40, '#6fbf5a'], [-30, -120, 48, '#5fb04e'], [40, -115, 44, '#7acb63'], [100, -112, 38, '#66b855']]) { const h = Sp(r, c(col), X(x), -r * 0.55, z, scene, 24); h.scale.y = 0.7; }
+  for (const [x, z, s, col] of [[-60, -140, 40, '#8d9bb5'], [10, -150, 55, '#7f8fb0'], [75, -145, 42, '#93a2bd']]) { const m = mesh(new THREE.ConeGeometry(s, s * 1.1, 6), c(col)); m.position.set(X(x), s * 0.5, z); scene.add(m); const cap = mesh(new THREE.ConeGeometry(s * 0.3, s * 0.33, 6), c('#ffffff')); cap.position.set(X(x), s * 1.03, z); scene.add(cap); }
+  ['#ff5252', '#ffa726', '#ffee58', '#66bb6a', '#42a5f5', '#7e57c2'].forEach((col, i) => { const t = mesh(new THREE.TorusGeometry(70 - i * 3.2, 1.6, 8, 48, Math.PI), M(col, { emissive: col, emissiveIntensity: 0.25 })); t.position.set(X(-20), -8, -125); scene.add(t); });
+  // row of colourful houses behind the park
+  const hc = ['#ef5350', '#ffca28', '#42a5f5', '#66bb6a', '#ab47bc', '#ff8a65', '#26c6da'];
+  for (let i = 0; i < 9; i++) {
+    const x = -52 + i * 13 + (i % 2) * 2, z = -42 - (i % 3) * 7, w = 9 + (i % 3) * 2, h = 7 + (i % 4) * 2;
+    const g = new THREE.Group(); g.position.set(X(x), 0, z); scene.add(g); const col = hc[i % hc.length];
+    B(w, h, 8, c(col), 0, h / 2, 0, g); const rf = mesh(new THREE.ConeGeometry(w * 0.78, 4.2, 4), c(i % 2 ? '#8d3b2f' : '#5d4037')); rf.position.y = h + 2.1; rf.rotation.y = Math.PI / 4; g.add(rf);
+    B(1.8, 3.2, 0.3, c('#6d4c41'), -w * 0.22, 1.6, 4.1, g); B(0.25, 0.25, 0.25, c('#ffd54f'), -w * 0.22 + 0.6, 1.6, 4.3, g);
+    for (const wx of [w * 0.18, w * 0.36]) { B(1.7, 1.7, 0.3, MAT.glass, wx, h * 0.62, 4.1, g); B(2.1, 0.25, 0.4, c('#ffffff'), wx, h * 0.62 - 1.0, 4.2, g); }
+    B(1.1, 3, 1.1, c('#8d6e63'), w * 0.25, h + 3.2, -1.2, g);
+  }
+  // picket fence across the back of the lawn, with a gap for the path
+  const fc = c('#ffffff');
+  for (const side of [-1, 1]) { for (let i = 0; i < 26; i++) { const x = side * (5 + i * 1.5); B(0.5, 2.4, 0.3, fc, X(x), 1.2, -26); } B(40, 0.3, 0.3, fc, X(side * 25), 1.7, -26); B(40, 0.3, 0.3, fc, X(side * 25), 0.8, -26); }
+  // flower beds along both sides of the path
+  const fcol = ['#ff4081', '#ffeb3b', '#ffffff', '#ff9800', '#e040fb', '#f44336'];
+  for (const side of [-1, 1]) for (let i = 0; i < 26; i++) { const x = side * (4.4 + (i % 3) * 0.5), z = 16 - i * 2.2; Cy(0.05, 0.05, 0.8, c('#43a047'), X(x), 0.4, z); Sp(0.34, c(fcol[(i + (side > 0 ? 2 : 0)) % 6]), X(x), 0.95, z, scene, 10); Sp(0.14, c('#ffd54f'), X(x), 1.0, z + 0.25, scene, 8); }
+  // lamp posts
+  for (const side of [-1, 1]) for (let i = 0; i < 5; i++) { const z = 14 - i * 12; Cy(0.18, 0.22, 7, c('#37474f'), X(side * 5.2), 3.5, z); Sp(0.7, M('#fff3c4', { emissive: '#ffe082', emissiveIntensity: 0.8 }), X(side * 5.2), 7.3, z, scene, 14); Cy(0.1, 0.1, 0.4, c('#37474f'), X(side * 5.2), 6.9, z); }
+  // swing set
+  { const g = new THREE.Group(); g.position.set(X(-22), 0, -12); scene.add(g); const fr = c('#e53935'); for (const x of [-4, 4]) { B(0.4, 7, 0.4, fr, x, 3.5, -1.4, g).rotation.z = -0.18 * Math.sign(x); B(0.4, 7, 0.4, fr, x, 3.5, 1.4, g).rotation.z = -0.18 * Math.sign(x); } B(9, 0.4, 0.4, fr, 0, 6.8, 0, g);
+    for (const x of [-1.6, 1.6]) { Cy(0.04, 0.04, 5.6, c('#cfd8dc'), x - 0.5, 4, 0, g); Cy(0.04, 0.04, 5.6, c('#cfd8dc'), x + 0.5, 4, 0, g); B(1.5, 0.2, 0.7, c('#ffb300'), x, 1.1, 0, g); } }
+  // seesaw + sandbox + trampoline
+  { const g = new THREE.Group(); g.position.set(X(24), 0, -8); scene.add(g); Cy(0.5, 0.9, 1.2, c('#455a64'), 0, 0.6, 0, g, 4); const pl = B(9, 0.35, 1.2, c('#26a69a'), 0, 1.5, 0, g); pl.rotation.z = 0.15; B(1, 1, 1, c('#ffd54f'), -4.2, 2.2, 0, g); B(1, 1, 1, c('#ffd54f'), 4.2, 0.8, 0, g); }
+  { const g = new THREE.Group(); g.position.set(X(-14), 0, 6); scene.add(g); B(7, 0.7, 7, c('#8d6e63'), 0, 0.35, 0, g); B(6.2, 0.6, 6.2, c('#f4d58d'), 0, 0.55, 0, g); Sp(0.9, c('#f4d58d'), 1, 1.0, 1, g, 10).scale.y = 0.7; B(0.5, 0.7, 0.5, c('#e53935'), -1.4, 1.1, -1, g); }
+  { const g = new THREE.Group(); g.position.set(X(14), 0, 6); scene.add(g); Cy(3.2, 3.2, 0.5, c('#212121'), 0, 1.7, 0, g, 28); Cy(3.0, 3.0, 0.2, c('#1e88e5'), 0, 2.0, 0, g, 28); for (let i = 0; i < 6; i++) { const a = i * 1.047; Cy(0.1, 0.1, 1.7, c('#cfd8dc'), Math.sin(a) * 3, 0.85, Math.cos(a) * 3, g); } }
+  // ice-cream cart with umbrella
+  { const g = new THREE.Group(); g.position.set(X(-30), 0, 2); g.rotation.y = 0.6; scene.add(g); B(4.4, 2.4, 2.6, c('#ff80ab'), 0, 1.9, 0, g); B(4.6, 0.3, 2.8, c('#ffffff'), 0, 3.2, 0, g); for (const x of [-1.5, 1.5]) Cy(0.9, 0.9, 0.3, c('#212121'), x, 0.9, 1.4, g, 14).rotation.x = Math.PI / 2; Cy(0.07, 0.07, 3, c('#ffffff'), 1.6, 4.5, 0, g); const um = mesh(new THREE.ConeGeometry(2.6, 1, 12), c('#ffeb3b')); um.position.set(1.6, 6.2, 0); g.add(um);
+    for (const [x, col] of [[-1, '#f48fb1'], [0, '#fff59d'], [1, '#80deea']]) { const co = mesh(new THREE.ConeGeometry(0.28, 0.8, 8), c('#d7a86e')); co.rotation.x = Math.PI; co.position.set(x * 0.9, 3.7, 0.2); g.add(co); Sp(0.3, c(col), x * 0.9, 4.2, 0.2, g, 10); } }
+  // pond with ducks and lily pads
+  { const g = new THREE.Group(); g.position.set(X(34), 0, 10); scene.add(g); const w = Cy(7, 7, 0.12, M('#4fc3f7', { roughness: 0.15, metalness: 0.2 }), 0, 0.05, 0, g, 32); w.scale.z = 0.7; Cy(7.4, 7.4, 0.08, c('#bcaaa4'), 0, 0.02, 0, g, 32).scale.z = 0.74;
+    for (const [x, z] of [[-2, 1], [2.5, -1.2]]) { Sp(0.7, c('#fff176'), x, 0.5, z, g, 10).scale.set(1.2, 0.8, 1); Sp(0.38, c('#fff176'), x + 0.7, 1.0, z, g, 10); B(0.35, 0.14, 0.3, c('#ff9800'), x + 1.1, 1.0, z, g); }
+    for (const [x, z] of [[-4, -1.5], [3, 2], [0.5, 2.4]]) Cy(0.7, 0.7, 0.06, c('#2e7d32'), x, 0.16, z, g, 14); }
+  // balloon bunch tied to the bench area + kites in the sky
+  for (const [x, z, col] of [[-9, -3, '#f44336'], [-8, -2.4, '#ffeb3b'], [-10, -2.6, '#2196f3'], [-9.2, -3.8, '#4caf50']]) { Sp(0.8, M(col, { roughness: 0.25 }), X(x), 7 + (x % 3) * 0.4, z, scene, 14).scale.y = 1.2; Cy(0.02, 0.02, 5.5, c('#ffffff'), X(x), 3.6, z); }
+  for (const [x, y, z, col] of [[30, 30, -60, '#e91e63'], [-26, 36, -70, '#ffc107']]) { const k = B(3.2, 3.2, 0.1, c(col), X(x), y, z); k.rotation.z = Math.PI / 4; }
+  // picnic blankets with baskets, trees along the sides, bushes
+  for (const [x, z, col] of [[-18, 10, '#ef5350'], [20, 14, '#42a5f5']]) { B(6, 0.08, 5, c('#ffffff'), X(x), 0.08, z); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2 === 0) B(2, 0.09, 1.7, c(col), X(x - 2 + i * 2), 0.13, z - 1.7 + j * 1.7); B(1.1, 0.7, 0.8, c('#a1887f'), X(x + 1), 0.5, z); }
+  for (let i = 0; i < 8; i++) makeTree(PK + (i % 2 ? 1 : -1) * (20 + hash(i + 40) * 26), 16 - i * 5, i % 3 ? 'round' : 'pine', 1.4 + hash(i + 9) * 0.5);
+  for (let i = 0; i < 18; i++) { const x = -44 + i * 5.2 + hash(i) * 2; Sp(1.5 + hash(i + 3), c(i % 2 ? '#43a047' : '#2e7d32'), X(x), 1.1, -23 - hash(i + 6) * 2, scene, 12).scale.y = 0.8; }
+  // sun
+  { const sn = Sp(6, M('#fff59d', { emissive: '#ffee58', emissiveIntensity: 1.2 }), X(50), 70, -120, scene, 24); }
+}
+
 Object.assign(SHOTS, SHOTSSH);
 
 // ===== frame driver
