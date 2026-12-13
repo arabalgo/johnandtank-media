@@ -472,78 +472,116 @@ const SHOTSJ = {
 };
 const SHOTS = SHOTSJ;
 
-// ===== JOHN & TANK, Realistic park: "I said ONE lie" (12 Dec 2026). Prefix: cb. Needs town_base.js + town_sets.js + jt_world.js
-// Everything from Bobo's files: the park set (x = 150), Bobo's cast as townspeople, Bobo music, pop captions, punch/shake.
-// John narrates (only voice). Tank never talks: he acts.
-const BX = ST.park;
-const cbP = (x, y, z) => V(BX + x, y, z);
-const cbR = (p, l, fov = 44) => rig(cbP(...p), cbP(...l), fov);
-const cbPut = (o, x, z, ry = 0, y = 0) => { o.visible = true; o.position.set(BX + x, y, z); o.rotation.set(0, ry, 0); return o; };
-// props: cap + whistle on Tank, stopwatch, sausage, tennis ball
-const cbCap = new THREE.Group(); { Cy(0.62, 0.7, 0.34, M('#1e88e5'), 0, 0, 0, cbCap, 16); Sp(0.62, M('#1e88e5'), 0, 0.12, 0, cbCap, 14); B(0.7, 0.07, 0.55, M('#0d47a1'), 0, -0.1, 0.55, cbCap); cbCap.position.set(0, 1.12, 0.2); cbCap.rotation.x = -0.1; tank.userData.neck.add(cbCap); cbCap.visible = false; }
-const cbWhistle = new THREE.Group(); { Cy(0.13, 0.13, 0.42, M('#ffd54f', { metalness: 0.6, roughness: 0.3 }), 0, 0, 0, cbWhistle, 12).rotation.z = Math.PI / 2; Sp(0.17, M('#ffd54f', { metalness: 0.6, roughness: 0.3 }), 0.2, 0, 0, cbWhistle, 10); cbWhistle.position.set(0, -0.12, 0.92); tank.userData.neck.add(cbWhistle); cbWhistle.visible = false; }
-const cbWatch = new THREE.Group(); scene.add(cbWatch); { Cy(0.5, 0.5, 0.24, M('#cfd8dc', { metalness: 0.6, roughness: 0.25 }), 0, 0, 0, cbWatch, 18).rotation.x = Math.PI / 2; Cy(0.4, 0.4, 0.05, M('#ffffff'), 0, 0, 0.13, cbWatch, 18).rotation.x = Math.PI / 2; B(0.05, 0.34, 0.04, M('#e53935'), 0, 0.1, 0.16, cbWatch); Cy(0.1, 0.1, 0.25, M('#cfd8dc'), 0, 0.6, 0, cbWatch, 8); }
-const cbBall = Sp(0.55, M('#d4e157', { roughness: 0.8 }), 0, 0, 0, scene, 14); { const sm = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 6, 20), new THREE.MeshBasicMaterial({ color: '#ffffff' })); cbBall.add(sm); }
-const cbTS = (s, stroke, w, color, px) => textSprite(s, { w, color, bg: null, font: `bold ${px}px DejaVu Sans, sans-serif`, stroke });
-const cbBonk = cbTS('BONK!', '#b71c1c', 4.6, '#ffe14d', 150), cbTweet = cbTS('TWEEET!', '#b26a00', 5.4, '#fff3b0', 130), cbLaps = cbTS('10 LAPS', '#0d47a1', 5.4, '#ffffff', 140);
-const cbPROPS = [cbWatch, cbBall, cbBonk, cbTweet, cbLaps];
+// ===== JOHN & TANK - "every lie makes you shorter", BOBO SMOOTH STYLE (13 Dec 2026). Prefix: sh.
+// Fikri's rules for this build: Bobo's smooth world (NO photo sky, NO PBR photo textures, NO realistic trees,
+// NO depth-of-field blur), NO chest meter, PLAIN coloured clothes, John the only voice, 1x, white one-word
+// captions, no sfx, no music. Only the CHARACTERS are blocky; the world is smooth but cartoon, not photoreal.
+const BX = ST.street;
+const shP = (x, y, z) => V(BX + x, y, z);
+const shR = (p, l, fov = 42) => rig(shP(...p), shP(...l), fov);
+const shPut = (o, x, z, ry = 0, y = 0) => { o.visible = true; o.position.set(BX + x, y, z); o.rotation.set(0, ry, 0); return o; };
+
+// ---------------------------------------------------------------- the townspeople: PLAIN colours, Bobo style
+const TOWN = [];
+function shPerson(cfg, base = 1) {
+  const p = makeRbx(cfg); p.visible = false; p.rotation.order = 'YXZ'; scene.add(p);
+  p.userData.shBase = base; TOWN.push(p); return p;
+}
+const tDad   = shPerson({ skin: '#e8b48f', shirt: '#4a90d9', pants: '#3f4a5a', pantsStyle: 'jeans', hair: '#5d4037', hairStyle: 'spiky', sleeves: 'long' });
+const tGran  = shPerson({ skin: '#f2d2b6', shirt: '#d46aa0', pants: '#6a4a6e', hair: '#e8e4de', hairStyle: 'bun', face: { lashes: true } });
+const tCop   = shPerson({ skin: '#d8a070', shirt: '#1f3c88', shirtStyle: 'uniform', sleeves: 'long', pants: '#1a2550', hairStyle: 'police', hatColor: '#1f3c88' });
+const tTeen  = shPerson({ skin: '#f0c7a0', shirt: '#2f6f5a', pants: '#2c3550', pantsStyle: 'jeans', hair: '#2b1b14', hairStyle: 'curly' });
+const tMayor = shPerson({ skin: '#e6bb94', shirt: '#333a4d', shirtStyle: 'suit', sleeves: 'long', pants: '#222831', hairStyle: 'tophat', hatColor: '#222222', face: { mustache: true } });
+
+// the whole gag: a liar really gets smaller. No numbers, no plate - the body IS the visual.
+const shShrink = (ch, t, t0, amount = 0.22, dur = 0.5) => { const k = ease(clamp01((t - t0) / dur)); ch.scale.setScalar((ch.userData.shBase || 1) * (1 - amount * k)); return k; };
+
+// ---------------------------------------------------------------- the rule sign (a prop, the script names it)
+const shSign = new THREE.Group(); scene.add(shSign); {
+  Cy(0.16, 0.16, 7.2, M('#9aa0a6', { roughness: 0.5 }), 0, 3.6, 0, shSign, 18);
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 384; const g = cv.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 512, 384);
+  g.strokeStyle = '#d32f2f'; g.lineWidth = 26; g.strokeRect(20, 20, 472, 344);
+  g.fillStyle = '#1b1b1b'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = 'bold 86px sans-serif'; g.fillText('NO', 256, 110); g.fillText('LYING', 256, 196);
+  g.font = 'bold 44px sans-serif'; g.fillText('HEIGHT IS FINAL', 256, 288);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  B(5.3, 4.0, 0.14, M('#cfd3d6', { roughness: 0.6 }), 0, 7.4, 0.0, shSign);
+  B(5.2, 3.9, 0.16, new THREE.MeshStandardMaterial({ map: t, roughness: 0.65 }), 0, 7.4, 0.1, shSign);
+  shSign.visible = false;
+}
+
 function resetC() {
   JT.visible = false; sign.visible = false; CAST.forEach(c => { c.visible = false; }); ALL.forEach(o => { o.visible = false; });
-  cbPROPS.forEach(o => { o.visible = false; }); cbCap.visible = cbWhistle.visible = true; tank.scale.setScalar(0.86);
+  TOWN.forEach(p => { p.visible = false; p.scale.setScalar(p.userData.shBase); });
+  // jon/tank/jonR sit at the world origin unless hidden here, blocking every road-side camera
+  jon.visible = false; tank.visible = false; jonR.visible = false;
+  shSign.visible = false; tank.scale.setScalar(0.86); jon.scale.set(1.1, 1.2, 1.1);
   env({ x: BX, z: 0, sunC: '#fff6e0', sunI: 3.4, hemiI: 1.2, exp: 1.08, top: '#2f7fe0', mid: '#7cc0ff', bot: '#cfeaff', fog: '#cfe8ff', fogN: 140, fogF: 560, sunOff: [-30, 48, 24] });
 }
-const cbTxt = (s, w, t, t0, x, y, z) => { s.visible = true; const k = w * pop(t, t0, 0.25); s.scale.set(k, k / 2, 1); s.position.copy(cbP(x, y, z)); };
-const cbHold = (obj, arm, dx = 0, dy = -1.4, dz = 0.4) => { tank.updateMatrixWorld(true); const a = tank.userData[arm]; obj.visible = true; obj.position.copy((a.userData.elbow || a).localToWorld(V(dx, dy, dz))); };
-function cbTank(T, o = {}) { cbPut(tank, o.x ?? 3.5, o.z ?? 4, o.ry ?? -0.6); animTank(tank, T, { expr: o.expr || 'smug', stand: o.stand ?? 1, look: o.look || 0 });
-  if (o.hips !== false) { const u = tank.userData; u.armL.rotation.set(0, 0, 0.9); u.armR.rotation.set(0, 0, -0.9); u.armL.userData.elbow.rotation.set(0, 0, 1.6); u.armR.userData.elbow.rotation.set(0, 0, -1.6); } }
-function cbJohn(T, o = {}) { cbPut(jon, o.x ?? -4, o.z ?? 4, o.ry ?? 0.6); animJon(jon, T, { expr: o.expr || 'worried', talk: o.talk ?? 0, hit: 0.5, scare: o.scare || 0, run: o.run || 0, walk: o.walk || 0, cheer: o.cheer || 0 }); }
-function cbKids(T, x0, z0, ry, cheer = 1) { [girl, kidBoy, kidRocket, kidCastle].forEach((c, i) => { cbPut(c, x0 + i * 2.4, z0 + (i % 2) * 1.6, ry); animRbx(c, T + i * 0.3, { expr: 'happy', cheer, jump: cheer ? Math.abs(Math.sin(T * 6 + i)) * 0.6 : 0 }); }); }
-const shS = (k) => 1 - 0.8 * k;   // John's size while shrinking
-function shPaw(T) { tank.updateMatrixWorld(true); return tank.userData.armR.userData.elbow.localToWorld(V(0, -1.5, 0.35)); }
+function shJohn(T, o = {}) { shPut(jon, o.x ?? 10.5, o.z ?? 0, o.ry ?? -Math.PI / 2); const k = o.k ?? 1; jon.scale.set(1.1 * k, 1.2 * k, 1.1 * k);
+  animJon(jon, T, { expr: o.expr || 'worried', talk: o.talk ?? 0, point: o.point || 0, run: o.run || 0, walk: o.walk || 0 }); }
+function shP2(p, T, x, z, ry, o = {}) { shPut(p, x, z, ry);
+  animRbx(p, T + (p.id % 7) * 0.4, { expr: o.expr || 'happy', talk: o.talk || 0, point: o.point || 0, wave: o.wave || 0, cheer: o.cheer || 0 }); return p; }
+// right pavement x=10.5 faces -x, left pavement x=-10.5 faces +x. ly = the height the camera looks at.
+const shCam = (side, z, D, y, fov, ly = 4.3) => shR([side * 10.5 - side * D, y, z + side * D * 0.18], [side * 10.5, ly, z], fov);
+
 const SHOTSSH = {
-  // 1 "I told my dog one tiny lie." John guilty, Tank bouncing happily with the ball
-  sh_hook(t, T) { cbTank(T, { x: 3.6, z: 4.2, ry: -0.7, expr: 'happy', stand: 0, hips: false, jump: 0 }); tank.position.y = Math.abs(Math.sin(T * 5)) * 0.35; cbJohn(T, { x: -3.2, z: 4, ry: 0.5, expr: 'worried', talk: 1 }); cbBall.visible = true; cbBall.position.set(BX + 1.2, 0.55, 6.5);
-    return { wide: cbR([0, 7, 30], [0, 4.2, 4], 46), close: cbR([-0.6, 5.8, 15.5], [-3, 5.0, 4], 34) }; },
-  // 2 "I said: I already walked you."
-  sh_lie(t, T) { cbTank(T, { x: 3.6, z: 4.2, ry: -0.7, expr: 'happy', stand: 0, hips: false, look: 0.4 }); tank.position.y = Math.abs(Math.sin(T * 4)) * 0.25; tank.userData.neck.rotation.z = 0.35; cbJohn(T, { x: -3.2, z: 4, ry: 0.5, expr: 'smug', talk: 1 });
-    return { wide: cbR([0, 7, 30], [0, 4.2, 4], 46), close: cbR([-1.2, 5.8, 15], [-3, 5.2, 4], 32) }; },
-  // 3 "Then my whole body started shrinking." John shrinks from full size to 0.2
-  sh_shrink(t, T, d) { const k = ease(clamp01(t / (d * 0.8))); cbTank(T, { x: 3.4, z: 4.2, ry: -0.8, expr: k > 0.4 ? 'shocked' : 'happy', stand: 0, hips: false }); cbJohn(T, { x: -3, z: 4, ry: 0.5, expr: 'scared', scare: 1 }); jon.scale.setScalar(shS(k));
-    if (k > 0.05 && k < 0.95) burst(BX - 3, 3 * (1 - k) + 1, 4, k, 4, 40, 1);
-    return { wide: cbR([0, 6.5, 28], [0, 3.6, 4], 46), close: cbR([-0.6, 5.2, 15], [-2.4, 3.8, 4], 36) }; },
-  // 4 "In five seconds, I was paw sized." John tiny next to Tank's front paw, low camera
-  sh_tiny(t, T) { cbTank(T, { x: 2.4, z: 5.2, ry: -0.35, expr: 'happy', stand: 0, hips: false }); tank.position.y = Math.abs(Math.sin(T * 5)) * 0.12; cbJohn(T, { x: -0.5, z: 7.2, ry: 0.3, expr: 'scared', scare: 1 }); jon.scale.setScalar(0.2);
-    return { wide: cbR([-0.2, 3.6, 19], [0.6, 2.2, 6], 38), close: cbR([-1.0, 1.6, 11.8], [-0.5, 1.0, 7.2], 34) }; },
-  // 5 "Tank looked down. He was thrilled." big happy face over tiny John
-  sh_look(t, T) { cbTank(T, { x: 0.6, z: 6, ry: 0, expr: 'laugh', stand: 0, hips: false }); tank.userData.neck.rotation.x += 0.45; tank.position.y = Math.abs(Math.sin(T * 6)) * 0.15; cbJohn(T, { x: 0, z: 9.2, ry: 0, expr: 'scared', scare: 1 }); jon.scale.setScalar(0.2);
-    return { wide: cbR([0.5, 4.6, 21], [0.4, 2.6, 6.8], 38), close: cbR([0.6, 4.2, 21], [0.5, 3.2, 7.2], 34) }; },
-  // 6 "He picked me up with one paw."
-  sh_lift(t, T, d) { const k = ease(clamp01(t / (d * 0.6))); cbTank(T, { x: 1, z: 5, ry: 0, expr: 'happy', stand: 1, hips: false }); tank.userData.armR.rotation.set(-1.0 - 0.5 * k, 0, -0.15); tank.userData.armR.userData.elbow.rotation.set(-0.5 * k, 0, 0);
-    const p = shPaw(T); cbJohn(T, { x: 0, z: 0, ry: 0, expr: 'scared', scare: 1 }); jon.scale.setScalar(0.2); jon.position.set(p.x, p.y - 0.7, p.z + 0.2);
-    return { wide: cbR([1, 6.5, 22], [1, 4.4, 5.5], 40), close: cbR([1.2, 5.6, 19], [1.1, 4.8, 5.8], 34) }; },
-  // 7 "Never lie to your dog." Tank laughing, John on his paw, slow push-in
-  sh_end(t, T, d) { const k = clamp01(t / d); cbTank(T, { x: 1, z: 5, ry: 0, expr: 'laugh', stand: 1, hips: false, talk: 0 }); tank.userData.armR.rotation.set(-1.5, 0, -0.15); tank.userData.armR.userData.elbow.rotation.set(-0.5, 0, 0); tank.position.y = Math.abs(Math.sin(T * 7)) * 0.1;
-    const p = shPaw(T); cbJohn(T, { x: 0, z: 0, ry: 0, expr: 'worried', scare: 0.6 }); jon.scale.setScalar(0.2); jon.position.set(p.x, p.y - 0.7, p.z + 0.2);
-    return { wide: cbR([1, 6.4 - k, 20 - k * 3], [1, 4.8, 5.6], 38), close: cbR([1.3, 5.6, 14 - k * 2], [1.1, 5.0, 5.8], 30) }; },
+  // 1 HOOK: John on the pavement, two neighbours of very different heights behind him
+  sh_hook(t, T, d, L) {
+    shJohn(T, { x: 10.2, z: 1.5, ry: -Math.PI / 2 + 0.12, expr: 'excited', talk: 1 });
+    shP2(tDad, T, 12.6, -0.4, -Math.PI / 2 + 0.25, { expr: 'meh' });
+    shP2(tGran, T, 12.6, 4.6, -Math.PI / 2 - 0.3, { expr: 'happy' }); tGran.scale.setScalar(0.7);
+    return { wide: shR([-5.5, 5.2, 3.0], [11.2, 3.4, 1.4], 48), close: shR([-0.5, 4.8, 2.8], [10.3, 3.4, 1.5], 42) };
+  },
+  // 2 SIGN: the rule written in the world
+  sh_sign(t, T, d, L) {
+    shSign.visible = true; shSign.position.set(BX + 9.2, 0, -2); shSign.rotation.y = -Math.PI / 2 + 0.12;
+    shJohn(T, { x: 12.6, z: 1.2, ry: -Math.PI / 2 - 0.55, expr: 'sus', talk: 1 });
+    return { wide: shR([-4.0, 7.0, 1.5], [9.8, 6.4, -2], 44), close: shR([-2.5, 7.4, 0.5], [9.6, 6.8, -2], 44) };
+  },
+  // 3 NEIGHBOUR: happily lying, still full height
+  sh_dad(t, T, d, L) {
+    shP2(tDad, T, 10.5, -24, -Math.PI / 2, { expr: 'proud', talk: 1 });
+    shP2(tGran, T, 12.6, -27.5, -Math.PI / 2 - 0.2, { expr: 'sus' }); tGran.scale.setScalar(0.7);
+    return { wide: shCam(1, -24, 15, 5.1, 43), close: shCam(1, -24, 11, 4.8, 41) };
+  },
+  // 4 SHRINK: he really gets smaller on the spot
+  sh_shrink(t, T, d, L) {
+    const t0 = Math.max(0.15, d * 0.28); const k = shShrink(tDad, t, t0, 0.3, 0.55);
+    shP2(tDad, T, 10.5, -24, -Math.PI / 2, { expr: k > 0.25 ? 'shocked' : 'proud' });
+    shP2(tGran, T, 12.6, -27.5, -Math.PI / 2 - 0.2, { expr: k > 0.25 ? 'laugh' : 'sus' }); tGran.scale.setScalar(0.7);
+    return { wide: shCam(1, -24, 13, 4.4, 44, 3.9), close: shCam(1, -24, 12, 4.2, 44, 3.7) };
+  },
+  // 5 MAYOR: proud, full height, at the far end of the street
+  sh_mayor(t, T, d, L) {
+    shP2(tMayor, T, 10.5, 32, -Math.PI / 2, { expr: 'proud', talk: 1 });
+    return { wide: shCam(1, 32, 14, 5.1, 43), close: shCam(1, 32, 11, 4.8, 41) };
+  },
+  // 6 MAYOR SHRINKS: the biggest drop of the sample
+  sh_mayor_shrink(t, T, d, L) {
+    const t0 = Math.max(0.15, d * 0.26); const k = shShrink(tMayor, t, t0, 0.38, 0.55);
+    shP2(tMayor, T, 10.5, 32, -Math.PI / 2, { expr: k > 0.25 ? 'shocked' : 'proud' });
+    return { wide: shCam(1, 32, 12.5, 4.2, 44, 3.6), close: shCam(1, 32, 11.5, 4.0, 44, 3.5) };
+  },
+  // 7 QUIET: two neighbours standing shut, saying nothing
+  sh_quiet(t, T, d, L) {
+    shP2(tCop, T, -10.5, -22, Math.PI / 2, { expr: 'meh' });
+    shP2(tTeen, T, -12.4, -24.8, Math.PI / 2 - 0.2, { expr: 'sus' });
+    return { wide: shR([-0.5, 5.8, -23.4], [-11.2, 4.2, -23.2], 48), close: shCam(-1, -22, 10.5, 4.7, 41) };
+  },
 };
-// ---------------------------------------------------------------- SMOOTH GRAPHICS: 2x supersampling + 4x MSAA through an EffectComposer (tone mapping and sRGB in OutputPass)
+// ---------------------------------------------------------------- SMOOTH GRAPHICS: 4x MSAA through an EffectComposer (tone mapping and sRGB in OutputPass)
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 3;
-const cbRT = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType });
-const cbComp = new EffectComposer(renderer, cbRT); cbComp.setPixelRatio(1); cbComp.setSize(W, H);
-cbComp.addPass(new RenderPass(scene, cam)); cbComp.addPass(new OutputPass());
-{ const _r = renderer.render.bind(renderer); let busy = false; renderer.render = (s, c) => { if (busy) return _r(s, c); busy = true; try { cbComp.render(); } finally { busy = false; } }; }
-// ---------------------------------------------------------------- ROBLOX-STYLE NAME TAGS over the two players (generic look, no logos)
-function cbTag(txt) { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); g.font = 'bold 76px DejaVu Sans, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillText(txt, 259, 67); g.fillStyle = '#ffffff'; g.fillText(txt, 256, 64);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(3.2, 0.8, 1); s.renderOrder = 10; scene.add(s); return s; }
-const cbTagJ = cbTag('John'), cbTagT = cbTag('Tank'); cbTagJ.visible = cbTagT.visible = false;   // name tags off: Roblox-style UI only on characters, not on the world
-window.preRender = (T) => { return; for (const [s, o] of [[cbTagJ, jon], [cbTagT, tank]]) { s.visible = o.visible; if (!o.visible) continue; o.updateMatrixWorld(true); const h = o.userData.head || o.userData.neck; const p = h.getWorldPosition(V(0, 0, 0)); s.position.set(p.x, p.y + (o === jon ? 1.9 : 2.0), p.z);
-  const d = cam.position.distanceTo(s.position); const k = Math.max(0.55, Math.min(1.2, d / 22)); s.scale.set(3.2 * k, 0.8 * k, 1); } };
-// ---------------------------------------------------------------- SMOOTH WORLD, BLOCKY CHARACTERS (Fikri 12 Dec): only the characters stay blocky; trees, clouds, cones, poles, balls get smooth high-res geometry
-{ const chars = new Set(); for (const c of [jon, tank, jonR, ...CAST]) if (c) c.traverse(o => chars.add(o));
+const shRT = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType });
+const shComp = new EffectComposer(renderer, shRT); shComp.setPixelRatio(1); shComp.setSize(W, H);
+shComp.addPass(new RenderPass(scene, cam)); shComp.addPass(new OutputPass());
+{ const _r = renderer.render.bind(renderer); let busy = false; renderer.render = (s, c) => { if (busy) return _r(s, c); busy = true; try { shComp.render(); } finally { busy = false; } }; }
+// ---------------------------------------------------------------- SMOOTH WORLD, BLOCKY CHARACTERS: only the characters stay blocky
+{ const chars = new Set(); for (const c of [jon, tank, jonR, ...CAST, ...TOWN]) if (c) c.traverse(o => chars.add(o));
   scene.traverse(o => { if (!o.isMesh || chars.has(o)) return; const g = o.geometry, p = g.parameters || {}; let n = null;
     if (g.type === 'IcosahedronGeometry' && p.detail < 3) n = new THREE.IcosahedronGeometry(p.radius, 4);
     else if (g.type === 'SphereGeometry' && p.widthSegments < 32) n = new THREE.SphereGeometry(p.radius, 40, 28);
@@ -551,64 +589,13 @@ window.preRender = (T) => { return; for (const [s, o] of [[cbTagJ, jon], [cbTagT
     else if (g.type === 'CylinderGeometry' && p.radialSegments < 32) n = new THREE.CylinderGeometry(p.radiusTop, p.radiusBottom, p.height, 40, p.heightSegments, p.openEnded);
     if (n) { o.geometry = n; }
     for (const m of [].concat(o.material)) if (m && m.flatShading) { m.flatShading = false; m.needsUpdate = true; } }); }
-
-// ---------------------------------------------------------------- SOFT, NON-BLOCKY GROUND: painted grass with soft light/dark patches (no flat Roblox baseplate look)
+// ---------------------------------------------------------------- SOFT PAINTED GROUND (Bobo): no flat baseplate look, and no photo texture either
 { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#6fbf4a'; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 900; i++) { const x = hash(i) * 512, y = hash(i + 77) * 512, r = 6 + hash(i + 3) * 26; const gr = g.createRadialGradient(x, y, 0, x, y, r); const lt = hash(i + 9) > 0.5;
     gr.addColorStop(0, lt ? 'rgba(160,220,110,0.35)' : 'rgba(60,130,50,0.30)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
   for (let i = 0; i < 4000; i++) { g.fillStyle = hash(i + 500) > 0.5 ? 'rgba(40,110,40,0.35)' : 'rgba(170,230,120,0.35)'; g.fillRect(hash(i + 900) * 512, hash(i + 1300) * 512, 1.5, 4); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(14, 14); t.anisotropy = 8;
   MAT.grass.map = t; MAT.grass.color.set('#ffffff'); MAT.grass.roughness = 0.95; MAT.grass.needsUpdate = true; }
-
-// ---------------------------------------------------------------- BOBO-STYLE DETAILED BACKDROP (Fikri 13 Dec: "full of detail like Bobo's world"): houses, fences, flowers, lamps, swings, balloons, pond, hills, rainbow
-{
-  const X = (x) => PK + x, c = (h) => M(h, { roughness: 0.7 });
-  // far hills + mountains + rainbow
-  for (const [x, z, r, col] of [[-90, -110, 40, '#6fbf5a'], [-30, -120, 48, '#5fb04e'], [40, -115, 44, '#7acb63'], [100, -112, 38, '#66b855']]) { const h = Sp(r, c(col), X(x), -r * 0.55, z, scene, 24); h.scale.y = 0.7; }
-  for (const [x, z, s, col] of [[-60, -140, 40, '#8d9bb5'], [10, -150, 55, '#7f8fb0'], [75, -145, 42, '#93a2bd']]) { const m = mesh(new THREE.ConeGeometry(s, s * 1.1, 6), c(col)); m.position.set(X(x), s * 0.5, z); scene.add(m); const cap = mesh(new THREE.ConeGeometry(s * 0.3, s * 0.33, 6), c('#ffffff')); cap.position.set(X(x), s * 1.03, z); scene.add(cap); }
-  ['#ff5252', '#ffa726', '#ffee58', '#66bb6a', '#42a5f5', '#7e57c2'].forEach((col, i) => { const t = mesh(new THREE.TorusGeometry(70 - i * 3.2, 1.6, 8, 48, Math.PI), M(col, { emissive: col, emissiveIntensity: 0.25 })); t.position.set(X(-20), -8, -125); scene.add(t); });
-  // row of colourful houses behind the park
-  const hc = ['#ef5350', '#ffca28', '#42a5f5', '#66bb6a', '#ab47bc', '#ff8a65', '#26c6da'];
-  for (let i = 0; i < 9; i++) {
-    const x = -52 + i * 13 + (i % 2) * 2, z = -42 - (i % 3) * 7, w = 9 + (i % 3) * 2, h = 7 + (i % 4) * 2;
-    const g = new THREE.Group(); g.position.set(X(x), 0, z); scene.add(g); const col = hc[i % hc.length];
-    B(w, h, 8, c(col), 0, h / 2, 0, g); const rf = mesh(new THREE.ConeGeometry(w * 0.78, 4.2, 4), c(i % 2 ? '#8d3b2f' : '#5d4037')); rf.position.y = h + 2.1; rf.rotation.y = Math.PI / 4; g.add(rf);
-    B(1.8, 3.2, 0.3, c('#6d4c41'), -w * 0.22, 1.6, 4.1, g); B(0.25, 0.25, 0.25, c('#ffd54f'), -w * 0.22 + 0.6, 1.6, 4.3, g);
-    for (const wx of [w * 0.18, w * 0.36]) { B(1.7, 1.7, 0.3, MAT.glass, wx, h * 0.62, 4.1, g); B(2.1, 0.25, 0.4, c('#ffffff'), wx, h * 0.62 - 1.0, 4.2, g); }
-    B(1.1, 3, 1.1, c('#8d6e63'), w * 0.25, h + 3.2, -1.2, g);
-  }
-  // picket fence across the back of the lawn, with a gap for the path
-  const fc = c('#ffffff');
-  for (const side of [-1, 1]) { for (let i = 0; i < 26; i++) { const x = side * (5 + i * 1.5); B(0.5, 2.4, 0.3, fc, X(x), 1.2, -26); } B(40, 0.3, 0.3, fc, X(side * 25), 1.7, -26); B(40, 0.3, 0.3, fc, X(side * 25), 0.8, -26); }
-  // flower beds along both sides of the path
-  const fcol = ['#ff4081', '#ffeb3b', '#ffffff', '#ff9800', '#e040fb', '#f44336'];
-  for (const side of [-1, 1]) for (let i = 0; i < 26; i++) { const x = side * (4.4 + (i % 3) * 0.5), z = 16 - i * 2.2; Cy(0.05, 0.05, 0.8, c('#43a047'), X(x), 0.4, z); Sp(0.34, c(fcol[(i + (side > 0 ? 2 : 0)) % 6]), X(x), 0.95, z, scene, 10); Sp(0.14, c('#ffd54f'), X(x), 1.0, z + 0.25, scene, 8); }
-  // lamp posts
-  for (const side of [-1, 1]) for (let i = 0; i < 5; i++) { const z = 14 - i * 12; Cy(0.18, 0.22, 7, c('#37474f'), X(side * 5.2), 3.5, z); Sp(0.7, M('#fff3c4', { emissive: '#ffe082', emissiveIntensity: 0.8 }), X(side * 5.2), 7.3, z, scene, 14); Cy(0.1, 0.1, 0.4, c('#37474f'), X(side * 5.2), 6.9, z); }
-  // swing set
-  { const g = new THREE.Group(); g.position.set(X(-22), 0, -12); scene.add(g); const fr = c('#e53935'); for (const x of [-4, 4]) { B(0.4, 7, 0.4, fr, x, 3.5, -1.4, g).rotation.z = -0.18 * Math.sign(x); B(0.4, 7, 0.4, fr, x, 3.5, 1.4, g).rotation.z = -0.18 * Math.sign(x); } B(9, 0.4, 0.4, fr, 0, 6.8, 0, g);
-    for (const x of [-1.6, 1.6]) { Cy(0.04, 0.04, 5.6, c('#cfd8dc'), x - 0.5, 4, 0, g); Cy(0.04, 0.04, 5.6, c('#cfd8dc'), x + 0.5, 4, 0, g); B(1.5, 0.2, 0.7, c('#ffb300'), x, 1.1, 0, g); } }
-  // seesaw + sandbox + trampoline
-  { const g = new THREE.Group(); g.position.set(X(24), 0, -8); scene.add(g); Cy(0.5, 0.9, 1.2, c('#455a64'), 0, 0.6, 0, g, 4); const pl = B(9, 0.35, 1.2, c('#26a69a'), 0, 1.5, 0, g); pl.rotation.z = 0.15; B(1, 1, 1, c('#ffd54f'), -4.2, 2.2, 0, g); B(1, 1, 1, c('#ffd54f'), 4.2, 0.8, 0, g); }
-  { const g = new THREE.Group(); g.position.set(X(-14), 0, 6); scene.add(g); B(7, 0.7, 7, c('#8d6e63'), 0, 0.35, 0, g); B(6.2, 0.6, 6.2, c('#f4d58d'), 0, 0.55, 0, g); Sp(0.9, c('#f4d58d'), 1, 1.0, 1, g, 10).scale.y = 0.7; B(0.5, 0.7, 0.5, c('#e53935'), -1.4, 1.1, -1, g); }
-  { const g = new THREE.Group(); g.position.set(X(14), 0, 6); scene.add(g); Cy(3.2, 3.2, 0.5, c('#212121'), 0, 1.7, 0, g, 28); Cy(3.0, 3.0, 0.2, c('#1e88e5'), 0, 2.0, 0, g, 28); for (let i = 0; i < 6; i++) { const a = i * 1.047; Cy(0.1, 0.1, 1.7, c('#cfd8dc'), Math.sin(a) * 3, 0.85, Math.cos(a) * 3, g); } }
-  // ice-cream cart with umbrella
-  { const g = new THREE.Group(); g.position.set(X(-30), 0, 2); g.rotation.y = 0.6; scene.add(g); B(4.4, 2.4, 2.6, c('#ff80ab'), 0, 1.9, 0, g); B(4.6, 0.3, 2.8, c('#ffffff'), 0, 3.2, 0, g); for (const x of [-1.5, 1.5]) Cy(0.9, 0.9, 0.3, c('#212121'), x, 0.9, 1.4, g, 14).rotation.x = Math.PI / 2; Cy(0.07, 0.07, 3, c('#ffffff'), 1.6, 4.5, 0, g); const um = mesh(new THREE.ConeGeometry(2.6, 1, 12), c('#ffeb3b')); um.position.set(1.6, 6.2, 0); g.add(um);
-    for (const [x, col] of [[-1, '#f48fb1'], [0, '#fff59d'], [1, '#80deea']]) { const co = mesh(new THREE.ConeGeometry(0.28, 0.8, 8), c('#d7a86e')); co.rotation.x = Math.PI; co.position.set(x * 0.9, 3.7, 0.2); g.add(co); Sp(0.3, c(col), x * 0.9, 4.2, 0.2, g, 10); } }
-  // pond with ducks and lily pads
-  { const g = new THREE.Group(); g.position.set(X(34), 0, 10); scene.add(g); const w = Cy(7, 7, 0.12, M('#4fc3f7', { roughness: 0.15, metalness: 0.2 }), 0, 0.05, 0, g, 32); w.scale.z = 0.7; Cy(7.4, 7.4, 0.08, c('#bcaaa4'), 0, 0.02, 0, g, 32).scale.z = 0.74;
-    for (const [x, z] of [[-2, 1], [2.5, -1.2]]) { Sp(0.7, c('#fff176'), x, 0.5, z, g, 10).scale.set(1.2, 0.8, 1); Sp(0.38, c('#fff176'), x + 0.7, 1.0, z, g, 10); B(0.35, 0.14, 0.3, c('#ff9800'), x + 1.1, 1.0, z, g); }
-    for (const [x, z] of [[-4, -1.5], [3, 2], [0.5, 2.4]]) Cy(0.7, 0.7, 0.06, c('#2e7d32'), x, 0.16, z, g, 14); }
-  // balloon bunch tied to the bench area + kites in the sky
-  for (const [x, z, col] of [[-9, -3, '#f44336'], [-8, -2.4, '#ffeb3b'], [-10, -2.6, '#2196f3'], [-9.2, -3.8, '#4caf50']]) { Sp(0.8, M(col, { roughness: 0.25 }), X(x), 7 + (x % 3) * 0.4, z, scene, 14).scale.y = 1.2; Cy(0.02, 0.02, 5.5, c('#ffffff'), X(x), 3.6, z); }
-  for (const [x, y, z, col] of [[30, 30, -60, '#e91e63'], [-26, 36, -70, '#ffc107']]) { const k = B(3.2, 3.2, 0.1, c(col), X(x), y, z); k.rotation.z = Math.PI / 4; }
-  // picnic blankets with baskets, trees along the sides, bushes
-  for (const [x, z, col] of [[-18, 10, '#ef5350'], [20, 14, '#42a5f5']]) { B(6, 0.08, 5, c('#ffffff'), X(x), 0.08, z); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2 === 0) B(2, 0.09, 1.7, c(col), X(x - 2 + i * 2), 0.13, z - 1.7 + j * 1.7); B(1.1, 0.7, 0.8, c('#a1887f'), X(x + 1), 0.5, z); }
-  for (let i = 0; i < 8; i++) makeTree(PK + (i % 2 ? 1 : -1) * (20 + hash(i + 40) * 26), 16 - i * 5, i % 3 ? 'round' : 'pine', 1.4 + hash(i + 9) * 0.5);
-  for (let i = 0; i < 18; i++) { const x = -44 + i * 5.2 + hash(i) * 2; Sp(1.5 + hash(i + 3), c(i % 2 ? '#43a047' : '#2e7d32'), X(x), 1.1, -23 - hash(i + 6) * 2, scene, 12).scale.y = 0.8; }
-  // sun
-  { const sn = Sp(6, M('#fff59d', { emissive: '#ffee58', emissiveIntensity: 1.2 }), X(50), 70, -120, scene, 24); }
-}
 
 Object.assign(SHOTS, SHOTSSH);
 
