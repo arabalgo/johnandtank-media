@@ -1,0 +1,89 @@
+{
+ "duration": 10.437,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "mm_quit",
+   "fx": null,
+   "start": 0.0,
+   "end": 1.859,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 0.0,
+     "end": 1.859
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "shot": "mm_norules",
+   "fx": null,
+   "start": 1.859,
+   "end": 3.699,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 1.859,
+     "end": 3.699
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "shot": "mm_deal",
+   "fx": null,
+   "start": 3.699,
+   "end": 6.206,
+   "parts": [
+    {
+     "kind": "punch",
+     "start": 3.699,
+     "end": 6.206
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "shot": "mm_easy",
+   "fx": null,
+   "start": 6.206,
+   "end": 7.189,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 6.206,
+     "end": 7.189
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "shot": "mm_six",
+   "fx": null,
+   "start": 7.189,
+   "end": 8.564,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 7.189,
+     "end": 8.564
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "shot": "mm_pull",
+   "fx": null,
+   "start": 8.564,
+   "end": 10.437,
+   "parts": [
+    {
+     "kind": "shake",
+     "start": 8.564,
+     "end": 10.437
+    }
+   ]
+  }
+ ]
+}
