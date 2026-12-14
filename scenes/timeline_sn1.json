@@ -1,0 +1,383 @@
+{
+ "duration": 40.888,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "sn_ruin",
+   "fx": null,
+   "start": 0.0,
+   "end": 1.868,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 0.0,
+     "end": 1.868
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "shot": "sn_stock",
+   "fx": null,
+   "start": 1.868,
+   "end": 3.311,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 1.868,
+     "end": 3.311
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "shot": "sn_mail",
+   "fx": null,
+   "start": 3.311,
+   "end": 4.694,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 3.311,
+     "end": 4.694
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "shot": "sn_shop",
+   "fx": null,
+   "start": 4.694,
+   "end": 6.271,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 4.694,
+     "end": 6.271
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "shot": "sn_find",
+   "fx": null,
+   "start": 6.271,
+   "end": 7.589,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 6.271,
+     "end": 7.589
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "shot": "sn_slam",
+   "fx": null,
+   "start": 7.589,
+   "end": 8.829,
+   "parts": [
+    {
+     "kind": "punch",
+     "start": 7.589,
+     "end": 8.829
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "shot": "sn_fast",
+   "fx": null,
+   "start": 8.829,
+   "end": 10.599,
+   "parts": [
+    {
+     "kind": "shake",
+     "start": 8.829,
+     "end": 10.599
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "shot": "sn_paint",
+   "fx": null,
+   "start": 10.599,
+   "end": 11.898,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 10.599,
+     "end": 11.898
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "shot": "sn_trains",
+   "fx": null,
+   "start": 11.898,
+   "end": 13.29,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 11.898,
+     "end": 13.29
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "shot": "sn_elves",
+   "fx": null,
+   "start": 13.29,
+   "end": 14.765,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 13.29,
+     "end": 14.765
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "shot": "sn_deer",
+   "fx": null,
+   "start": 14.765,
+   "end": 15.802,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 14.765,
+     "end": 15.802
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "shot": "sn_pile",
+   "fx": null,
+   "start": 15.802,
+   "end": 17.225,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 15.802,
+     "end": 17.225
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "shot": "sn_doors",
+   "fx": null,
+   "start": 17.225,
+   "end": 19.535,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 17.225,
+     "end": 19.535
+    }
+   ]
+  },
+  {
+   "i": 14,
+   "shot": "sn_ask",
+   "fx": null,
+   "start": 19.535,
+   "end": 21.027,
+   "parts": [
+    {
+     "kind": "low",
+     "start": 19.535,
+     "end": 21.027
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "shot": "sn_scared",
+   "fx": null,
+   "start": 21.027,
+   "end": 22.8,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 21.027,
+     "end": 22.8
+    }
+   ]
+  },
+  {
+   "i": 16,
+   "shot": "sn_blame",
+   "fx": null,
+   "start": 22.8,
+   "end": 24.24,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 22.8,
+     "end": 24.24
+    }
+   ]
+  },
+  {
+   "i": 17,
+   "shot": "sn_night",
+   "fx": null,
+   "start": 24.24,
+   "end": 25.608,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 24.24,
+     "end": 25.608
+    }
+   ]
+  },
+  {
+   "i": 18,
+   "shot": "sn_wrong",
+   "fx": null,
+   "start": 25.608,
+   "end": 26.797,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 25.608,
+     "end": 26.797
+    }
+   ]
+  },
+  {
+   "i": 19,
+   "shot": "sn_bear",
+   "fx": null,
+   "start": 26.797,
+   "end": 28.231,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 26.797,
+     "end": 28.231
+    }
+   ]
+  },
+  {
+   "i": 20,
+   "shot": "sn_doll",
+   "fx": null,
+   "start": 28.231,
+   "end": 29.386,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 28.231,
+     "end": 29.386
+    }
+   ]
+  },
+  {
+   "i": 21,
+   "shot": "sn_blanket",
+   "fx": null,
+   "start": 29.386,
+   "end": 30.972,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 29.386,
+     "end": 30.972
+    }
+   ]
+  },
+  {
+   "i": 22,
+   "shot": "sn_kids",
+   "fx": null,
+   "start": 30.972,
+   "end": 32.59,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 30.972,
+     "end": 32.59
+    }
+   ]
+  },
+  {
+   "i": 23,
+   "shot": "sn_love",
+   "fx": null,
+   "start": 32.59,
+   "end": 33.956,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 32.59,
+     "end": 33.956
+    }
+   ]
+  },
+  {
+   "i": 24,
+   "shot": "sn_knock",
+   "fx": null,
+   "start": 33.956,
+   "end": 35.133,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 33.956,
+     "end": 35.133
+    }
+   ]
+  },
+  {
+   "i": 25,
+   "shot": "sn_tag",
+   "fx": null,
+   "start": 35.133,
+   "end": 36.833,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 35.133,
+     "end": 36.833
+    }
+   ]
+  },
+  {
+   "i": 26,
+   "shot": "sn_knew",
+   "fx": null,
+   "start": 36.833,
+   "end": 38.132,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 36.833,
+     "end": 38.132
+    }
+   ]
+  },
+  {
+   "i": 27,
+   "shot": "sn_button",
+   "fx": null,
+   "start": 38.132,
+   "end": 40.888,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 38.132,
+     "end": 40.888
+    }
+   ]
+  }
+ ]
+}
