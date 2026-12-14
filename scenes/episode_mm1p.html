@@ -1,0 +1,490 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// ===== SOFT 3D "My mom quit for a day" (mm1) - 15 Dec 2026
+// The characters are the ORIGINAL cast (makeJonH / makeTank / makeRbx, tMum colours), unchanged. Only the world and the light are Soft 3D:
+// rounded clay shapes, matte materials, ACES tone mapping, warm window key light, VSM soft shadows, rim light, dust, shallow depth of field.
+// Look reference: three/soft_mix.html. Page reads timeline_<ep>.json, where <ep> is taken from its own file name (episode_mm1.html -> mm1).
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeJonH, animJon, makeTank, animTank } from './jon.js';
+import { makeRbx, animRbx } from './rbx.js';
+
+const EP = (location.pathname.match(/episode_(\w+)\.html/) || [, 'mm1'])[1];
+const TL = await (await fetch(`./timeline_${EP}.json`)).json();
+window.DURATION = TL.duration;
+const lineAt = (t) => TL.lines.find(l => t >= l.start && t < l.end) || TL.lines[TL.lines.length - 1];
+
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#e9c9a3');
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 200);
+
+// ---------------------------------------------------------------- materials + shape helpers
+const clay = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.82, metalness: 0, ...o });
+const gloss = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.18, metalness: 0, ...o });
+const glow = (c, i = 1) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i, roughness: 0.6 });
+const add = (geo, m, p, parent, r = [0, 0, 0], s = [1, 1, 1]) => { const x = new THREE.Mesh(geo, m); x.position.set(...p); x.rotation.set(...r); x.scale.set(...s);
+  x.castShadow = x.receiveShadow = true; parent.add(x); return x; };
+const sph = (r, seg = 32) => new THREE.SphereGeometry(r, seg, Math.round(seg * 0.75));
+const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 10, 24);
+const rbox = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, 5, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001));
+const cyl = (a, b, h, s = 32) => new THREE.CylinderGeometry(a, b, h, s);
+const G = (parent, p = [0, 0, 0]) => { const g = new THREE.Group(); g.position.set(...p); parent.add(g); return g; };
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+
+// ---------------------------------------------------------------- lights (one rig, re-tinted per look)
+const hemi = new THREE.HemisphereLight('#fff1dc', '#b48a66', 1.25); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffc98f', 3.6); sun.position.set(-9, 13, -4); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 9; sun.shadow.blurSamples = 16; sun.shadow.bias = -0.0006;
+Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 55 }); scene.add(sun);
+const fillL = new THREE.DirectionalLight('#cfe0ff', 0.7); fillL.position.set(8, 6, 10); scene.add(fillL);
+const rim = new THREE.DirectionalLight('#ffe2b8', 1.4); rim.position.set(2, 8, -12); scene.add(rim);
+const lampL = new THREE.PointLight('#ffb766', 18, 14, 1.6); scene.add(lampL);
+const hallL = new THREE.PointLight('#ffd9a0', 0, 16, 1.4); scene.add(hallL);   // the warm hallway light spilling through a doorway
+const LOOKS = {
+  day:      { bg: '#e9c9a3', exp: 1.15, hemi: ['#fff1dc', '#b48a66', 1.25], sun: ['#ffc98f', 3.6, [-9, 13, -4]], fill: ['#cfe0ff', 0.7], rim: ['#ffe2b8', 1.4], lamp: ['#ffb766', 18] },
+  night:    { bg: '#34406e', exp: 1.28, hemi: ['#a9b9f0', '#4a4470', 1.15], sun: ['#a9c0ff', 1.9, [-8, 14, -2]], fill: ['#c3d0ff', 0.55], rim: ['#a9c0ff', 1.3], lamp: ['#ffb766', 26] },
+  morning:  { bg: '#f7dcae', exp: 1.18, hemi: ['#fff3dc', '#c49a70', 1.3], sun: ['#ffd08a', 3.9, [-10, 12, -3]], fill: ['#dfeaff', 0.7], rim: ['#fff0cc', 1.5], lamp: ['#ffb766', 0] },
+  school:   { bg: '#cfe6e0', exp: 1.12, hemi: ['#f4fbff', '#a9b59a', 1.35], sun: ['#fff2d6', 3.3, [8, 14, 2]], fill: ['#dfeaff', 0.8], rim: ['#ffffff', 1.2], lamp: ['#fff0c0', 0] },
+  kitchen:  { bg: '#f1cf9f', exp: 1.15, hemi: ['#fff0dc', '#b98d66', 1.25], sun: ['#ffbe7a', 3.0, [-6, 13, -2]], fill: ['#cfe0ff', 0.55], rim: ['#ffd9a8', 1.3], lamp: ['#ffb766', 26] },
+  kmorning: { bg: '#f7dcae', exp: 1.18, hemi: ['#fff6e4', '#c9a070', 1.3], sun: ['#ffe0a8', 3.9, [-8, 13, -2]], fill: ['#dfeaff', 0.7], rim: ['#fff0cc', 1.5], lamp: ['#ffb766', 10] },
+  momnight: { bg: '#2a3160', exp: 1.28, hemi: ['#9fb0ee', '#463f6e', 1.05], sun: ['#a9c0ff', 1.7, [-8, 14, -2]], fill: ['#b9c8ff', 0.5], rim: ['#9db4ff', 1.2], lamp: ['#ffb766', 0] },
+};
+function look(name) { const L = LOOKS[name]; scene.background.set(L.bg); renderer.toneMappingExposure = L.exp;
+  hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2];
+  sun.color.set(L.sun[0]); sun.intensity = L.sun[1]; sun.position.set(...L.sun[2]);
+  fillL.color.set(L.fill[0]); fillL.intensity = L.fill[1]; rim.color.set(L.rim[0]); rim.intensity = L.rim[1];
+  lampL.color.set(L.lamp[0]); lampL.intensity = L.lamp[1]; hallL.intensity = 0; }
+
+// ================================================================ ROOMS (all share one stage: floor y=0, back wall face z=-9.75, side walls x=+-12, open 4th wall toward the camera)
+const ROOMS = [];
+function shell(o) {
+  const room = G(scene); room.visible = false; ROOMS.push(room);
+  const wallM = clay(o.wall), trimM = clay(o.trim ?? '#fff4e6');
+  add(new THREE.BoxGeometry(46, 0.4, 36), o.floorMat ?? clay(o.floor ?? '#c08a5a', { roughness: 0.7 }), [0, -0.2, -3], room);
+  if (o.boards !== false) for (let i = -10; i <= 10; i++) add(new THREE.BoxGeometry(0.04, 0.41, 36), clay(o.board ?? '#a87449'), [i * 2.1, -0.2, -3], room);
+  const hallMat = new THREE.MeshStandardMaterial({ color: '#10142a', emissive: '#ffe0b0', emissiveIntensity: 0, roughness: 0.9 }); room.userData.hallMat = hallMat;
+  if (o.door) {   // back wall with a doorway
+    const d = o.door, w = 3.8, h = 7.6, l = d.x - w / 2, r = d.x + w / 2;
+    add(new THREE.BoxGeometry(l + 23, 18, 0.5), wallM, [(l - 23) / 2, 9, -10], room);
+    add(new THREE.BoxGeometry(23 - r, 18, 0.5), wallM, [(r + 23) / 2, 9, -10], room);
+    add(new THREE.BoxGeometry(w, 18 - h, 0.5), wallM, [d.x, h + (18 - h) / 2, -10], room);
+    add(rbox(0.4, h + 0.4, 0.75, 0.12), trimM, [l - 0.2, (h + 0.4) / 2, -9.7], room); add(rbox(0.4, h + 0.4, 0.75, 0.12), trimM, [r + 0.2, (h + 0.4) / 2, -9.7], room);
+    add(rbox(w + 1.0, 0.4, 0.75, 0.12), trimM, [d.x, h + 0.2, -9.7], room);
+    add(new THREE.BoxGeometry(w + 8, 16, 0.3), hallMat, [d.x, 8, -13.5], room);                // the hallway behind the door
+    add(new THREE.BoxGeometry(w, 0.3, 3.6), clay('#d8b48a'), [d.x, -0.1, -11.7], room);        // hallway floor
+    const slab = G(room, [r - 0.1, 0, -9.0]); add(rbox(3.5, 7.4, 0.34, 0.12), clay('#e6b983'), [-1.75, 3.7, 0], slab); add(sph(0.2, 16), gloss('#f0c75e'), [-3.1, 3.5, 0.28], slab);
+    slab.rotation.y = 1.3; room.userData.door = d;
+  } else add(new THREE.BoxGeometry(40, 18, 0.5), wallM, [0, 9, -10], room);
+  for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(36, 18), wallM); p.position.set(s * 12, 9, -3); p.rotation.y = -s * Math.PI / 2; p.receiveShadow = true; room.add(p); }
+  add(rbox(40, 1.6, 0.4, 0.15), trimM, [0, 0.8, -9.7], room);                                  // skirting
+  return room;
+}
+const windowFrame = (room, x, y, w, h, glassMat) => { const g = G(room, [x, y, -9.7]); const trim = clay('#fff4e6');
+  add(rbox(w + 0.8, h + 0.8, 0.4, 0.2), trim, [0, 0, 0], g); add(new THREE.BoxGeometry(w, h, 0.1), glassMat, [0, 0, 0.22], g);
+  add(new THREE.BoxGeometry(0.25, h, 0.15), trim, [0, 0, 0.3], g); add(new THREE.BoxGeometry(w, 0.25, 0.15), trim, [0, 0, 0.3], g); return g; };
+const frameOnWall = (room, x, y, c, w = 2.0, h = 2.6) => { const f = G(room, [x, y, -9.7]); add(rbox(w, h, 0.25, 0.1), clay('#7b5a3e'), [0, 0, 0], f); add(new THREE.BoxGeometry(w - 0.5, h - 0.5, 0.1), clay(c), [0, 0, 0.12], f); return f; };
+const pottedPlant = (room, x, z, s = 1) => { const p = G(room, [x, 0, z]); add(cyl(1.0 * s, 0.8 * s, 1.8 * s), clay('#e7a77c'), [0, 0.9 * s, 0], p);
+  for (let i = 0; i < 7; i++) add(sph(0.9 * s), clay('#5e9e5a'), [Math.sin(i * 2.4) * 0.8 * s, (2.4 + (i % 3) * 0.7) * s, Math.cos(i * 2.4) * 0.6 * s], p, [0, 0, 0], [1, 1.4, 0.7]); return p; };
+const roundRug = (room, x, z, r, c1, c2) => { add(cyl(r, r, 0.08, 64), clay(c1, { roughness: 0.95 }), [x, 0.04, z], room); add(cyl(r * 0.8, r * 0.8, 0.09, 64), clay(c2, { roughness: 0.95 }), [x, 0.05, z], room); };
+const digitalClock = (room, x, y, z, texMat, s = 1) => { const g = G(room, [x, y, z]); add(rbox(1.7 * s, 0.9 * s, 0.7 * s, 0.2), clay('#2a2a33', { roughness: 0.4 }), [0, 0.45 * s, 0], g);
+  add(new THREE.PlaneGeometry(1.4 * s, 0.62 * s), texMat, [0, 0.47 * s, 0.36 * s], g).castShadow = false; return g; };
+const clockTex = (txt, col = '#ff4d4d') => canvasTex(256, 112, (g, w, h) => { g.fillStyle = '#14141c'; g.fillRect(0, 0, w, h); g.fillStyle = col; g.font = 'bold 84px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = col; g.shadowBlur = 14; g.fillText(txt, w / 2, h / 2 + 4); });
+const CLOCK = { one: clockTex('1:00'), six: clockTex('6:00', '#ffcf5a'), two: clockTex('2:00') };
+
+// ---------------------------------------------------------------- LIVING ROOM (afternoon) - the look reference, verbatim from soft_mix
+const living = shell({ wall: '#f3dcc0', floor: '#c08a5a' });
+{ const woodM = clay('#c08a5a', { roughness: 0.7 });
+  windowFrame(living, -4.5, 8, 5.6, 4.8, new THREE.MeshBasicMaterial({ color: '#ffe2b3' }));
+  const sofa = G(living, [-4.2, 0, -7.4]); const sofaM = clay('#3f8f93');
+  add(rbox(7.6, 1.6, 3.2, 0.6), sofaM, [0, 1.3, 0], sofa); add(rbox(7.6, 3.0, 1.1, 0.5), sofaM, [0, 2.6, -1.2], sofa);
+  for (const s of [-1, 1]) add(rbox(1.2, 2.4, 3.2, 0.55), sofaM, [s * 3.9, 1.9, 0], sofa);
+  for (const s of [-1, 1]) add(rbox(3.4, 0.8, 2.6, 0.38), clay('#4fa3a7'), [s * 1.75, 2.35, 0.2], sofa);
+  add(rbox(1.6, 1.4, 0.5, 0.35), clay('#f2b84b'), [2.6, 3.3, -0.4], sofa, [0.2, -0.3, 0.2]);
+  roundRug(living, 0.5, -2.5, 5.2, '#d9534f', '#e9795a');
+  const lamp = G(living, [5.6, 0, -7]); add(cyl(0.9, 1.1, 0.3), clay('#5b4636'), [0, 0.15, 0], lamp); add(cyl(0.12, 0.12, 4.4), clay('#5b4636'), [0, 2.4, 0], lamp);
+  add(cyl(0.9, 1.4, 1.5, 32), new THREE.MeshStandardMaterial({ color: '#ffe0b0', emissive: '#ffb766', emissiveIntensity: 0.9, roughness: 0.9 }), [0, 5.2, 0], lamp);
+  pottedPlant(living, -10, -8);
+  const side = G(living, [0.6, 0, -8.2]); add(cyl(1.0, 1.0, 0.25), woodM, [0, 2.4, 0], side); add(cyl(0.18, 0.18, 2.3), woodM, [0, 1.2, 0], side);
+  frameOnWall(living, 2.6, 9.5, '#9cc5e8'); frameOnWall(living, 5.2, 9.5, '#f2b84b'); }
+living.userData.lamp = V(5.6, 5.2, -5.5);
+
+// ---------------------------------------------------------------- BEDROOM (night / morning: the window, the lamp and the clock change)
+const bedroom = shell({ wall: '#f4d7c3', floor: '#c99763', board: '#b3814f', door: { x: 7.4 } });
+const bedWin = new THREE.MeshBasicMaterial({ color: '#ffe9b8' }), bedShade = new THREE.MeshStandardMaterial({ color: '#ffe0b0', emissive: '#ffb766', emissiveIntensity: 0, roughness: 0.9 });
+const bedClockMat = new THREE.MeshBasicMaterial({ map: CLOCK.one });
+const bedMoon = new THREE.Group(); const bedBed = G(bedroom, [-7.2, 0, -7.6]);
+{ const wood = clay('#b57a4a', { roughness: 0.7 });
+  windowFrame(bedroom, 1.4, 7.6, 4.8, 4.2, bedWin);
+  bedMoon.position.set(1.4, 7.6, -9.4); bedroom.add(bedMoon); add(sph(0.55, 24), new THREE.MeshBasicMaterial({ color: '#fff6d0' }), [0.9, 0.7, 0], bedMoon);
+  for (let i = 0; i < 9; i++) add(sph(0.07, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }), [-1.8 + hash(i) * 3.6, -1.4 + hash(i + 9) * 3.0, 0], bedMoon).castShadow = false;
+  for (const s of [-1, 1]) add(rbox(1.3, 5.6, 0.5, 0.3), clay(s < 0 ? '#e58f8a' : '#e9a6a0'), [1.4 + s * 3.4, 7.2, -9.2], bedroom);   // curtains
+  // the bed: headboard on the left wall, long side to the camera
+  add(rbox(8.0, 1.5, 5.0, 0.35), wood, [0, 0.95, 0], bedBed); add(rbox(7.6, 1.0, 4.6, 0.45), clay('#fbf3ea'), [0, 2.1, 0], bedBed);
+  add(rbox(0.6, 4.6, 5.3, 0.3), wood, [-4.0, 2.5, 0], bedBed); add(rbox(0.5, 1.9, 5.0, 0.25), wood, [4.0, 1.4, 0], bedBed);
+  add(rbox(1.7, 0.6, 2.7, 0.3), clay('#ffffff'), [-2.9, 3.0, 0], bedBed);                                  // pillow
+  add(rbox(5.0, 0.3, 4.5, 0.18), clay('#9ec1ea'), [1.2, 2.72, 0], bedBed); add(rbox(0.9, 0.36, 4.5, 0.18), clay('#cfe0f5'), [-1.2, 2.76, 0], bedBed);   // sheet + folded edge
+  // nightstand + lamp + clock
+  add(rbox(2.2, 2.6, 2.0, 0.3), wood, [-1.9, 1.3, -8.8], bedroom);
+  add(cyl(0.55, 0.65, 0.2), clay('#5b4636'), [-2.4, 2.7, -8.8], bedroom); add(cyl(0.08, 0.08, 1.3), clay('#5b4636'), [-2.4, 3.3, -8.8], bedroom); add(cyl(0.55, 0.85, 0.95, 28), bedShade, [-2.4, 4.3, -8.8], bedroom);
+  digitalClock(bedroom, -1.3, 2.6, -8.6, bedClockMat);
+  roundRug(bedroom, -0.4, -4.4, 4.4, '#7db5c9', '#a9d3df');
+  { const db = G(bedroom, [2.6, 0, -6.4]); add(cyl(1.9, 2.0, 0.5, 40), clay('#d9856a'), [0, 0.25, 0], db); add(cyl(1.4, 1.4, 0.56, 40), clay('#f0b79a'), [0, 0.3, 0], db); }   // Tank's own bed
+  frameOnWall(bedroom, -8.4, 8.9, '#9cc5e8'); frameOnWall(bedroom, -5.4, 8.9, '#f2b84b', 2.4, 1.8);
+  pottedPlant(bedroom, 10.7, -8.6); }
+function bedroomLook(kind) { const night = kind === 'night';
+  bedWin.color.set(night ? '#202c5e' : '#ffe9b8'); bedMoon.visible = night; bedShade.emissiveIntensity = night ? 1.1 : 0;
+  bedClockMat.map = kind === 'morning' ? CLOCK.six : CLOCK.one; bedClockMat.needsUpdate = true; }
+
+// ---------------------------------------------------------------- DOG SCHOOL
+const school = shell({ wall: '#d5ebdc', floor: '#e4bd86', board: '#c9a06a' });
+{ add(rbox(40, 3.2, 0.35, 0.1), clay('#a8d5ba'), [0, 1.6, -9.65], school);
+  const bt = canvasTex(1024, 560, (g, w, h) => { g.fillStyle = '#2f6254'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.font = 'bold 150px "Comic Sans MS", "Chalkboard SE", sans-serif'; g.textAlign = 'center';
+    g.fillText('DOG', w / 2, 175); g.fillText('SCHOOL', w / 2, 330); g.strokeStyle = '#fff2b8'; g.lineWidth = 9; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(240, 460); g.lineTo(780, 460); g.stroke(); for (const [x, y, r] of [[200, 460, 24], [200, 430, 24], [820, 460, 24], [820, 430, 24]]) { g.fillStyle = '#fff2b8'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.fillStyle = '#ffb3c6'; for (const [x, y] of [[90, 500], [150, 455], [880, 500], [940, 455]]) { g.beginPath(); g.arc(x, y, 17, 0, 7); g.fill(); for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x - 20 + k * 20, y - 24, 8, 0, 7); g.fill(); } } });
+  const board = G(school, [-1.5, 6.6, -9.7]); add(rbox(10.2, 5.8, 0.4, 0.22), clay('#a9774b'), [0, 0, 0], board); add(new THREE.PlaneGeometry(9.4, 5.1), new THREE.MeshStandardMaterial({ map: bt, roughness: 0.9 }), [0, 0, 0.21], board).castShadow = false;
+  add(rbox(8.0, 0.28, 0.6, 0.1), clay('#a9774b'), [0, -3.1, 0.3], board);
+  const bn = canvasTex(1024, 128, (g, w, h) => { const cs = ['#ef6f6c', '#f7b84b', '#6fc3a1', '#6aa9e8', '#b68be8']; for (let i = 0; i < 10; i++) { g.fillStyle = cs[i % 5]; g.fillRect(i * 102.4 + 5, 8, 92, 112); g.fillStyle = '#fff'; g.font = 'bold 84px sans-serif'; g.textAlign = 'center'; g.fillText('ABCDEFGHIJ'[i], i * 102.4 + 51, 94); } });
+  add(new THREE.PlaneGeometry(10.2, 1.28), new THREE.MeshStandardMaterial({ map: bn, roughness: 0.9 }), [-1.5, 10.1, -9.72], school).castShadow = false;
+  const desk = (x, z, c = '#e3a868') => { const d = G(school, [x, 0, z]); add(rbox(3.0, 0.22, 2.1, 0.1), clay(c), [0, 2.1, 0], d); for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(cyl(0.12, 0.1, 2.0, 12), clay('#8a6a4a'), [sx * 1.25, 1.0, sz * 0.8], d);
+    add(rbox(2.6, 0.5, 0.2, 0.06), clay('#f7e6c8'), [0, 2.35, 0.55], d); return d; };
+  desk(-6.4, -6.3, '#e8b27a'); desk(3.0, -6.7); desk(7.2, -6.3, '#e8b27a');
+  const td = G(school, [-8.4, 0, -8.4]); add(rbox(4.2, 0.3, 2.4, 0.12), clay('#b57a4a'), [0, 2.9, 0], td); add(rbox(4.0, 2.8, 2.2, 0.2), clay('#c78e5c'), [0, 1.4, 0], td);
+  add(sph(0.42, 20), gloss('#e63946'), [-1.2, 3.55, 0], td); add(cyl(0.02, 0.02, 0.25, 6), clay('#5b3a1f'), [-1.2, 4.05, 0], td);   // teacher's apple
+  const globe = G(td, [1.3, 3.05, 0]); add(cyl(0.4, 0.5, 0.2, 16), clay('#5b4636'), [0, 0.1, 0], globe); add(sph(0.75, 24), clay('#5fa8d3'), [0, 1.1, 0], globe);
+  for (const [a, b, r] of [[0.3, 0.9, 0.3], [-0.35, 1.3, 0.25], [0.1, 1.5, 0.2]]) add(sph(r, 10), clay('#7bc47f'), [a, b, 0.6], globe, [0, 0, 0], [1, 1, 0.5]);
+  const shelf = G(school, [10.2, 0, -9.0]); add(rbox(3.4, 7.0, 1.4, 0.25), clay('#b57a4a'), [0, 3.5, 0], shelf);
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) add(rbox(0.38, 1.4 + hash(r * 9 + i) * 0.5, 0.9, 0.08), clay(['#ef6f6c', '#6aa9e8', '#f7b84b', '#6fc3a1', '#b68be8'][(i + r) % 5]), [-1.1 + i * 0.44, 1.0 + r * 2.1 + 0.8, 0.25], shelf);
+  const wc = G(school, [5.0, 9.6, -9.7]); add(cyl(1.1, 1.1, 0.3, 40), clay('#fff4e6'), [0, 0, 0.15], wc, [Math.PI / 2, 0, 0]); add(cyl(0.9, 0.9, 0.32, 40), clay('#ffffff'), [0, 0, 0.2], wc, [Math.PI / 2, 0, 0]);
+  add(rbox(0.1, 0.7, 0.06, 0.02), clay('#222222'), [0, 0.3, 0.4], wc); add(rbox(0.1, 0.5, 0.06, 0.02), clay('#222222'), [0.25, 0, 0.4], wc, [0, 0, -1.2]);
+  roundRug(school, -1.0, -3.2, 4.4, '#9ccf9a', '#bde0b6'); }
+
+// ---------------------------------------------------------------- KITCHEN (evening / morning) + the dinner table
+const tileTex = canvasTex(256, 256, (g) => { g.fillStyle = '#f4e4c6'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#d9a577'; g.fillRect(0, 0, 128, 128); g.fillRect(128, 128, 128, 128); });
+tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping; tileTex.repeat.set(13, 11);
+const kitchen = shell({ wall: '#f7e1bf', floorMat: new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.55 }), boards: false });
+const kitPend = new THREE.MeshStandardMaterial({ color: '#ffe0b0', emissive: '#ffb766', emissiveIntensity: 0.9, roughness: 0.9 });
+const kitWin = new THREE.MeshBasicMaterial({ color: '#ffd9a0' });
+{ const teal = clay('#5fb3a6'), top = clay('#f1e3cf', { roughness: 0.6 });
+  add(rbox(14, 3.2, 2.6, 0.25), teal, [-4.4, 1.6, -8.4], kitchen); add(rbox(14.4, 0.35, 3.0, 0.15), top, [-4.4, 3.35, -8.4], kitchen);
+  for (let i = 0; i < 5; i++) add(rbox(0.5, 0.12, 0.1, 0.04), gloss('#f0c75e'), [-9.2 + i * 2.8, 2.6, -7.05], kitchen);
+  const tiles = canvasTex(512, 160, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.strokeStyle = '#cfd9d6'; g.lineWidth = 3; for (let x = 0; x <= w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y <= h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } });
+  add(new THREE.PlaneGeometry(14.4, 3.6), new THREE.MeshStandardMaterial({ map: tiles, roughness: 0.4 }), [-4.4, 5.3, -9.72], kitchen).castShadow = false;
+  add(rbox(10, 2.8, 1.8, 0.25), teal, [-6.4, 9.6, -8.8], kitchen);
+  const fr = G(kitchen, [-10.4, 0, -8.3]); add(rbox(3.4, 8.6, 3.0, 0.45), clay('#d5ece6'), [0, 4.3, 0], fr); add(rbox(0.16, 1.8, 0.2, 0.06), gloss('#9aa8a4'), [1.4, 5.6, 1.5], fr);
+  add(new THREE.BoxGeometry(3.3, 0.06, 0.06), clay('#a9bdb7'), [0, 6.3, 1.52], fr);
+  windowFrame(kitchen, 5.2, 7.4, 4.6, 3.6, kitWin); pottedPlant(kitchen, 9.8, -8.6, 0.8);
+  // round dinner table with a floor-length checked cloth (it hides the seated legs)
+  const ct = canvasTex(256, 128, (g) => { g.fillStyle = '#fbf1de'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#9fc8e6'; for (let i = 0; i < 8; i++) g.fillRect(i * 32, 0, 16, 128); g.globalAlpha = 0.6; for (let j = 0; j < 4; j++) g.fillRect(0, j * 32, 256, 16); });
+  const tb = G(kitchen, [0.6, 0, -4.4]);
+  add(cyl(2.7, 2.7, 0.3, 56), clay('#e8b27a', { roughness: 0.6 }), [0, 2.15, 0], tb);
+  const cloth = add(new THREE.CylinderGeometry(2.6, 2.85, 1.6, 56, 1, true), new THREE.MeshStandardMaterial({ map: ct, roughness: 0.95, side: THREE.DoubleSide }), [0, 1.5, 0], tb);
+  add(cyl(2.85, 2.85, 0.12, 56), clay('#fbf1de'), [0, 0.7, 0], tb);
+  for (const [cx, cz] of [[-1.2, -3.45], [1.5, -3.45]]) { const c = G(kitchen, [0.6 + cx, 0, -4.4 + cz]); add(rbox(2.6, 0.5, 2.4, 0.22), clay('#f2b84b'), [0, 1.45, 0], c); add(rbox(2.6, 3.0, 0.45, 0.22), clay('#f2b84b'), [0, 3.1, -1.1], c);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(cyl(0.14, 0.12, 1.3, 12), clay('#8a6a4a'), [sx * 1.0, 0.65, sz * 0.9], c); }
+  const pend = G(kitchen, [0.6, 0, -4.4]); add(cyl(0.04, 0.04, 4.0, 8), clay('#444444'), [0, 12.0, 0], pend); add(new THREE.SphereGeometry(1.3, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), kitPend, [0, 9.9, 0], pend);
+  kitchen.userData.lamp = V(0.6, 9.2, -4.4); }
+function kitchenLook(morning) { kitWin.color.set(morning ? '#fff0c2' : '#ffb870'); kitPend.emissiveIntensity = morning ? 0.35 : 1.2; }
+
+// ---------------------------------------------------------------- MOM'S BEDROOM (2 a.m.)
+const momRoom = shell({ wall: '#c3b0e0', floor: '#7d77b8', board: '#6c66a6', door: { x: 6.6 } });
+const momWin = new THREE.MeshBasicMaterial({ color: '#1c2858' }), momClockMat = new THREE.MeshBasicMaterial({ map: CLOCK.two });
+{ const wood = clay('#8a5a44', { roughness: 0.7 });
+  windowFrame(momRoom, -9.0, 7.6, 4.2, 4.2, momWin);
+  { const mn = G(momRoom, [-9.0, 7.6, -9.4]); add(sph(0.55, 24), new THREE.MeshBasicMaterial({ color: '#fff6d0' }), [0.8, 0.8, 0], mn); for (let i = 0; i < 8; i++) add(sph(0.07, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }), [-1.6 + hash(i + 3) * 3.2, -1.4 + hash(i + 12) * 2.8, 0], mn).castShadow = false; }
+  const bed = G(momRoom, [-3.0, 0, -6.4]);                                                         // headboard on the back wall, foot toward the camera
+  add(rbox(6.4, 1.5, 7.4, 0.35), wood, [0, 0.95, 0], bed); add(rbox(6.0, 1.0, 7.0, 0.45), clay('#fbf3ea'), [0, 2.1, 0], bed);
+  add(rbox(6.9, 4.8, 0.5, 0.3), wood, [0, 2.6, -3.5], bed);
+  for (const s of [-1, 1]) add(rbox(2.4, 0.7, 1.5, 0.3), clay('#ffffff'), [s * 1.5, 3.0, -2.6], bed);
+  add(rbox(1.2, 0.36, 1.2, 0.2), clay('#f6b8c9'), [0, 3.0, -1.7], bed, [0, 0.3, 0]);
+  add(rbox(2.6, 2.6, 2.0, 0.3), wood, [2.1, 1.3, -8.8], momRoom); digitalClock(momRoom, 2.1, 2.6, -8.5, momClockMat, 1.25);
+  add(rbox(4.0, 8.6, 2.0, 0.3), clay('#a98cc9'), [-10.2, 4.3, -8.6], momRoom);                      // wardrobe
+  for (const s of [-1, 1]) add(rbox(0.12, 1.3, 0.14, 0.05), gloss('#f0c75e'), [-10.2 + s * 0.35, 4.6, -7.5], momRoom);
+  roundRug(momRoom, 0.4, -3.2, 3.9, '#9d7fd1', '#b9a1e6'); pottedPlant(momRoom, 10.8, -8.6, 0.9); }
+const allRooms = { living, bedroom, school, kitchen, momRoom };
+function showRoom(r) { ROOMS.forEach(x => x.visible = false); r.visible = true; }
+function hallway(room, on) { const m = room.userData.hallMat; m.emissiveIntensity = on ? 0.9 : 0; m.color.set(on ? '#ffe0b0' : '#10142a');
+  if (on) { hallL.position.set(room.userData.door.x - 0.5, 5.4, -7.0); hallL.intensity = 42; hallL.color.set('#ffd9a0'); } }
+
+// ================================================================ THE CAST (original characters, untouched) + poses
+const jon = makeJonH(); jon.rotation.order = 'YXZ'; jon.userData.base = 1.2; scene.add(jon);
+const tank = makeTank({ scale: 0.68 }); scene.add(tank);
+const mom = makeRbx({ skin: '#f2c49b', shirt: '#c24b3a', pants: '#43526a', pantsStyle: 'jeans', hair: '#6d4c41', hairStyle: 'bun', face: { lashes: true } });
+mom.rotation.order = 'YXZ'; mom.userData.base = 1.0; scene.add(mom);
+[jon, tank, mom].forEach(o => o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }));
+const CAST = [jon, tank, mom];
+const put = (o, x, z, ry = 0, y = 0) => { o.visible = true; o.position.set(x, y, z); o.rotation.set(0, ry, 0); return o; };
+function pJon(T, x, z, ry, o = {}) { put(jon, x, z, ry, o.y ?? 0); const k = o.k ?? 1; jon.scale.set(0.9 * k, 0.98 * k, 0.9 * k);
+  animJon(jon, T, { expr: o.expr || 'worried', talk: o.talk ?? 1, walk: o.walk || 0, wave: o.wave || 0, carry: o.carry || 0, crouch: o.crouch || 0, sit: o.sit || 0,
+    cheer: o.cheer || 0, scare: o.scare || 0, point: o.point || 0, look: o.look || 0 }); return jon; }
+function pTank(T, x, z, ry, o = {}) { put(tank, x, z, ry, o.y ?? 0); tank.scale.setScalar(0.68 * (o.k ?? 1));
+  animTank(tank, T, { expr: o.expr || 'smug', stand: o.stand ?? 0, walk: o.walk || 0, look: o.look || 0, laugh: o.laugh || 0, talk: o.talk || 0, jump: o.jump || 0, scare: o.scare || 0 }); return tank; }
+function pMom(T, x, z, ry, o = {}) { put(mom, x, z, ry, o.y ?? 0); mom.scale.setScalar(0.85 * (o.k ?? 1));
+  animRbx(mom, T, { expr: o.expr || 'happy', talk: o.talk || 0, wave: o.wave || 0, cheer: o.cheer || 0, sit: o.sit || 0, point: o.point || 0, walk: o.walk || 0, look: o.look || 0 }); return mom; }
+// a point in front of / above a person, in the old world's units (so every prop offset from the blocky version still works)
+const front = (o, fwd, up) => { const k = o.scale.y / o.userData.base, a = o.rotation.y; return V(o.position.x + Math.sin(a) * fwd * k, o.position.y + up * k, o.position.z + Math.cos(a) * fwd * k); };
+const headOf = (p) => { p.updateWorldMatrix(true, true); return p.userData.head.getWorldPosition(new THREE.Vector3()); };
+const tankMouth = () => { const h = headOf(tank), s = tank.scale.x, ry = tank.rotation.y; return h.add(V(Math.sin(ry) * 1.55 * s, -0.55 * s, Math.cos(ry) * 1.55 * s)); };
+
+// ================================================================ PROPS (soft versions of the mm_world props)
+const PROPS = []; const prop = (g) => { g.visible = false; scene.add(g); PROPS.push(g); return g; };
+const putP = (g, p, ry = 0, s = 1) => { g.visible = true; g.position.copy(p); g.rotation.set(0, ry, 0); g.scale.setScalar(s); return g; };
+const apron = prop(new THREE.Group());
+{ add(rbox(1.9, 2.3, 0.12, 0.05), clay('#f48fb1'), [0, 0, 0], apron); add(rbox(0.9, 0.5, 0.06, 0.03), clay('#ffffff'), [0, -0.4, 0.08], apron); add(rbox(2.4, 0.12, 0.1, 0.04), clay('#f48fb1'), [0, 1.15, -0.02], apron); }
+function apronOn(who, sit = 0) { const k = who.scale.y / who.userData.base; putP(apron, front(who, 0.62, 3.0 - sit * 1.6), who.rotation.y, k); apron.rotation.x = who.rotation.x; }
+const shades = prop(new THREE.Group());
+{ for (const s of [-1, 1]) add(rbox(0.7, 0.42, 0.08, 0.12), gloss('#141414'), [s * 0.42, 0, 0], shades); add(rbox(0.2, 0.08, 0.06, 0.02), gloss('#141414'), [0, 0.08, 0], shades); }
+function shadesOn(p) { const h = headOf(p), a = p.rotation.y, s = p.scale.y; putP(shades, V(h.x + Math.sin(a) * 0.82 * s, h.y + 0.25 * s, h.z + Math.cos(a) * 0.82 * s), a, s); }
+const juice = prop(new THREE.Group());
+{ add(cyl(0.32, 0.26, 0.9), new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.45, roughness: 0.05 }), [0, 0.45, 0], juice);
+  add(cyl(0.28, 0.23, 0.7), clay('#ff9f1c', { roughness: 0.3 }), [0, 0.38, 0], juice); add(cyl(0.05, 0.05, 0.8, 8), clay('#e63946'), [0.1, 0.95, 0], juice); }
+const sock = prop(new THREE.Group());
+{ add(cap(0.22, 0.8), clay('#ffffff'), [0, 0, 0], sock); add(cap(0.22, 0.35), clay('#ffffff'), [0.28, -0.55, 0], sock, [0, 0, 1.2]); add(cyl(0.24, 0.24, 0.16), clay('#4f7fd6'), [0, 0.45, 0], sock); }
+const chipsTex = canvasTex(128, 160, (g) => { g.fillStyle = '#e63946'; g.fillRect(0, 0, 128, 160); g.fillStyle = '#ffd166'; g.beginPath(); g.arc(64, 92, 38, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText('CHIPS', 64, 40); });
+const chipsBag = prop(new THREE.Group()); add(rbox(1.2, 1.5, 0.45, 0.15), clay('#ffffff', { map: chipsTex, roughness: 0.35 }), [0, 0.75, 0], chipsBag);
+const chipBits = []; for (let i = 0; i < 6; i++) { const c = prop(new THREE.Group()); add(cyl(0.22, 0.22, 0.05, 14), clay('#f4c542', { roughness: 0.6 }), [0, 0, 0], c); chipBits.push(c); }
+const phone = prop(new THREE.Group());
+{ add(rbox(0.55, 1.0, 0.1, 0.06), clay('#1b1b1f', { roughness: 0.3 }), [0, 0, 0], phone); add(new THREE.BoxGeometry(0.46, 0.86, 0.02), glow('#7fd1ff', 1.8), [0, 0, 0.06], phone);
+  const pl = new THREE.PointLight('#8fd6ff', 9, 7, 1.5); pl.position.set(0, 0, 0.7); phone.add(pl); phone.userData.light = pl; }
+const alarm = prop(new THREE.Group());
+{ const ct = canvasTex(128, 128, (g) => { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); g.strokeStyle = '#222'; g.lineWidth = 7; g.beginPath(); g.moveTo(64, 64); g.lineTo(64, 22); g.moveTo(64, 64); g.lineTo(64, 100); g.stroke(); });
+  add(cyl(0.6, 0.6, 0.4, 32), clay('#e63946', { roughness: 0.4 }), [0, 0, 0], alarm, [Math.PI / 2, 0, 0]); add(cyl(0.5, 0.5, 0.05, 32), clay('#ffffff', { map: ct }), [0, 0, 0.21], alarm, [Math.PI / 2, 0, 0]);
+  for (const s of [-1, 1]) add(sph(0.22, 14), gloss('#ffd166'), [s * 0.42, 0.55, 0], alarm); }
+const blanket = prop(new THREE.Group()); add(rbox(4.6, 1.3, 4.0, 0.6), clay('#4f7fd6', { roughness: 0.92 }), [0, 0, 0], blanket);
+const strip = prop(new THREE.Group()); add(rbox(1.4, 0.3, 1, 0.12), clay('#4f7fd6', { roughness: 0.92 }), [0, 0, 0.5], strip);
+const hwTex = canvasTex(128, 160, (g) => { g.fillStyle = '#fffdf6'; g.fillRect(0, 0, 128, 160); g.strokeStyle = '#9ec1ea'; g.lineWidth = 2; for (let y = 38; y < 150; y += 16) { g.beginPath(); g.moveTo(10, y); g.lineTo(118, y); g.stroke(); }
+  g.fillStyle = '#e63946'; g.font = 'bold 40px sans-serif'; g.fillText('A+', 12, 32); g.fillStyle = '#f7b84b'; g.beginPath(); g.arc(98, 22, 11, 0, 7); g.fill(); });
+const homework = prop(new THREE.Group()); add(rbox(1.7, 0.07, 2.1, 0.03), clay('#ffffff', { map: hwTex, roughness: 0.7 }), [0, 0, 0], homework);
+const scraps = []; for (let i = 0; i < 7; i++) { const s = prop(new THREE.Group()); add(rbox(0.38, 0.04, 0.3, 0.02), clay('#ffffff'), [0, 0, 0], s); scraps.push(s); }
+const bowl = prop(new THREE.Group());
+{ add(cyl(0.95, 0.62, 0.6, 32), clay('#e85d75', { roughness: 0.5 }), [0, 0.3, 0], bowl); add(cyl(0.8, 0.8, 0.12, 24), clay('#a0643a'), [0, 0.56, 0], bowl); }
+const kibble = []; for (let i = 0; i < 9; i++) { const k = prop(new THREE.Group()); add(sph(0.11, 8), clay('#a0643a'), [0, 0, 0], k); kibble.push(k); }
+const plate = prop(new THREE.Group()); add(cyl(1.15, 1.05, 0.14, 36), clay('#ffffff', { roughness: 0.4 }), [0, 0.07, 0], plate); add(cyl(0.85, 0.85, 0.06, 32), clay('#eef3f6'), [0, 0.15, 0], plate);
+const broc = []; for (let i = 0; i < 5; i++) { const b = G(plate, [Math.cos(i * 1.26) * 0.5, 0.15, Math.sin(i * 1.26) * 0.45]); add(cyl(0.1, 0.14, 0.4, 10), clay('#8bbf5a'), [0, 0.2, 0], b);
+  for (const [x, y, z] of [[0, 0.6, 0], [0.18, 0.5, 0.05], [-0.18, 0.5, -0.04]]) add(sph(0.24, 12), clay('#3f9b45', { roughness: 0.95 }), [x, y, z], b); broc.push(b); }
+const fork = prop(new THREE.Group()); add(rbox(0.1, 0.8, 0.05, 0.02), gloss('#cfd6da'), [0, 0, 0], fork); add(rbox(0.34, 0.3, 0.05, 0.02), gloss('#cfd6da'), [0, 0.5, 0], fork);
+const mug = prop(new THREE.Group());
+{ add(cyl(0.5, 0.45, 0.9, 28), clay('#ffffff', { roughness: 0.3 }), [0, 0.45, 0], mug); add(cyl(0.51, 0.51, 0.12, 28), clay('#e8665a'), [0, 0.6, 0], mug);
+  add(new THREE.TorusGeometry(0.28, 0.07, 10, 20), clay('#ffffff', { roughness: 0.3 }), [0.58, 0.45, 0], mug); add(cyl(0.43, 0.43, 0.04, 24), clay('#6b3f26', { roughness: 0.4 }), [0, 0.88, 0], mug);
+  for (const [x, z] of [[-0.12, 0.05], [0.14, -0.1], [0.05, 0.18]]) add(rbox(0.2, 0.14, 0.2, 0.06), clay('#fff7ee'), [x, 0.97, z], mug); }
+const steam = []; for (let i = 0; i < 3; i++) { const s = prop(new THREE.Group()); add(sph(0.13, 10), new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.4, roughness: 1 }), [0, 0, 0], s); steam.push(s); }
+const tears = []; for (let i = 0; i < 2; i++) { const t = prop(new THREE.Group()); add(sph(0.11, 10), glow('#bfe6ff', 0.5), [0, 0, 0], t, [0, 0, 0], [0.8, 1.3, 0.8]); tears.push(t); }
+const steamOn = (T, p) => steam.forEach((s, i) => { const k = ((T * 0.7 + i / 3) % 1); putP(s, p.clone().add(V(Math.sin(T * 3 + i) * 0.1, k * 0.55, 0)), 0, 0.4 + k * 0.5); s.children[0].material.opacity = 0.4 * (1 - k); });
+
+// ================================================================ camera + depth of field + dust
+function fit(objs, o = {}) {
+  const fov = o.fov ?? 44, az = o.az ?? 0, pad = o.pad ?? 1.35, box = new THREE.Box3();
+  for (const x of objs) { if (!x || !x.visible) continue; x.updateWorldMatrix(true, true); box.expandByObject(x); }
+  const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  const horiz = Math.abs(Math.cos(az)) * sz.x + Math.abs(Math.sin(az)) * sz.z, need = Math.max(sz.y, horiz / 0.5625) * pad;
+  const D = Math.min(Math.max((need / 2) / Math.tan(fov * Math.PI / 360), o.minD ?? 3), o.maxD ?? 40);
+  const look = V(c.x, o.ly ?? c.y, c.z);
+  return { p: V(c.x + Math.sin(az) * D, look.y + D * Math.tan((o.el ?? 8) * Math.PI / 180), c.z + Math.cos(az) * D), l: look, fov };
+}
+const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(
+  Array.from({ length: 320 * 3 }, (_, i) => [(hash(i) - 0.5) * 18, hash(i + 5000) * 12 + 1, (hash(i + 9000) - 0.5) * 10 - 4][i % 3]), 3)),
+  new THREE.PointsMaterial({ color: '#fff1d0', size: 0.06, transparent: true, opacity: 0.5, depthWrite: false }));
+scene.add(dust);
+const comp = new EffectComposer(renderer); comp.addPass(new RenderPass(scene, cam));
+const bokeh = new BokehPass(scene, cam, { focus: 20, aperture: 0.0011, maxblur: 0.006 }); comp.addPass(bokeh); comp.addPass(new OutputPass());
+
+// ================================================================ SHOTS (one per story line). Each returns camera rigs { wide, close, shake? }. t = seconds into the line, T = global seconds.
+// FACING RULE: a character's forward is +z; facing = (sin ry, 0, cos ry). Give a subject ry = camera azimuth to face the lens.
+const SHOTS = {};
+const rig = (p, l, fov = 40) => ({ p, l, fov });
+const sockInMouth = (T) => { const th = headOf(tank), ts = tank.scale.x, tr = tank.rotation.y; sock.visible = true;
+  sock.position.set(th.x + Math.sin(tr) * 1.55 * ts, th.y - 1.0 * ts, th.z + Math.cos(tr) * 1.55 * ts); sock.rotation.set(0.2, tr, 1.3 + Math.sin(T * 8) * 0.25); sock.scale.setScalar(0.65); };
+const TOP = 2.3;                                           // kitchen table top
+const SEAT_Y = (top) => top - 0.08;                         // root height of a sitting person: the legs lie level with the root, so the seat top is the root
+
+// 1  My mom quit being my mom. For one day.   (the picture explains the title: Mom in shades with juice, John in an apron)
+SHOTS.mm_quit = (t, T) => { look('day'); showRoom(living);
+  pMom(T, -3.0, -7.2, 0.35, { expr: 'happyclosed', sit: 1, y: 1.75 });
+  const sip = ease(clamp01((t - 0.5) / 0.4)); mom.userData.armR.rotation.set(-1.2 - sip * 0.9, 0, -0.2); shadesOn(mom);
+  putP(juice, front(mom, 1.35, 2.3 + sip * 0.9).add(V(0.7, 0, 0)), 0, 0.9);
+  pJon(T, -0.3, -2.6, 0.05, { expr: 'shocked' }); apronOn(jon);
+  pTank(T, 3.0, -4.0, -0.55, { expr: 'smug' }); sockInMouth(T);
+  const k = ease(t / 1.9);
+  return { wide: rig(V(0.2 - k * 0.2, 4.8 - k * 0.2, 17 - k * 2.4), V(0, 3.7, -4.4)), close: rig(V(-0.4, 4.4, 12.6), V(-0.6, 3.9, -4.6)) }; };
+
+// 2  No rules. Just chips and my phone.   (night, on the bed, the phone's glow on his face)
+SHOTS.mm_norules = (t, T) => { look('night'); showRoom(bedroom); bedroomLook('night');
+  pJon(T, -5.2, -7.4, 0.95, { expr: 'laugh', sit: 1, y: SEAT_Y(2.87), carry: 1 });
+  putP(phone, front(jon, 1.95, 2.45), jon.rotation.y + Math.PI).rotation.x = -0.3; phone.userData.light.intensity = 7;
+  putP(chipsBag, V(-7.4, 2.87, -7.9), 0.6);
+  chipBits.forEach((c, i) => putP(c, V(-6.9 + (i % 3) * 0.55, 2.9, -7.0 + Math.floor(i / 3) * 0.6), i));
+  return { wide: fit([jon, chipsBag], { az: 0.5, pad: 1.5, el: 7 }), close: fit([jon, chipsBag], { az: 0.5, pad: 1.15, el: 7 }) }; };
+
+// 3  So Mom said, "Tomorrow, YOU are the mom. And Tank is your kid."   (she holds out the apron, then points at Tank)
+SHOTS.mm_deal = (t, T) => { look('day'); showRoom(living);
+  const pt = t > 0.55 ? 1 : 0;
+  pMom(T, 2.6, -4.4, -0.95, { expr: 'smug', talk: 0, point: pt, y: 0 }); if (!pt) mom.userData.armR.rotation.set(-1.5, 0, 0);
+  if (!pt) putP(apron, front(mom, 1.7, 3.4), mom.rotation.y + 0.2, 0.85).rotation.x = 0;
+  pJon(T, -4.2, -7.0, 0.7, { expr: 'shocked', sit: 1, y: SEAT_Y(2.75), talk: 0 }); if (pt) apronOn(jon, 1);
+  pTank(T, -1.0, -3.6, 0.8, { expr: pt ? 'sus' : 'happy' });
+  return { wide: fit([mom, jon, tank], { az: 0.6, pad: 1.1, el: 6 }), close: fit([mom, jon, tank], { az: 0.6, pad: 0.95, el: 6 }) }; };
+
+// 4  Easy, I thought.   (apron on, chin up - Tank behind him with that look)
+SHOTS.mm_easy = (t, T) => { look('day'); showRoom(living);
+  pJon(T, 0, -3.0, 0.1, { expr: 'smug', cheer: t < 0.5 ? 0.6 : 0 }); apronOn(jon);
+  pTank(T, 3.4, -6.8, -0.25, { expr: 'sus' });
+  return { wide: fit([jon, tank], { az: 0.1, pad: 1.3, el: 5 }), close: fit([jon, tank], { az: 0.1, pad: 1.1, el: 5 }) }; };
+
+// 5  Six a.m. Tank would not get up.   (Tank asleep under the blanket, the alarm clock shaking in John's hand)
+SHOTS.mm_six = (t, T) => { look('morning'); showRoom(bedroom); bedroomLook('morning');
+  pTank(T, -8.2, -7.8, -Math.PI / 2, { expr: 'happyclosed', y: 2.87 }); putP(blanket, V(-6.6, 3.95, -7.8), 0, 1).scale.set(1, 1.75, 1);
+  pJon(T, -1.6, -6.6, -0.5, { expr: 'angry', carry: 1 }); apronOn(jon);
+  putP(alarm, front(jon, 1.25, 3.9), jon.rotation.y).rotation.z = Math.sin(T * 60) * 0.18;
+  return { wide: fit([jon, tank, blanket], { az: 0.35, pad: 1.1, el: 8 }), close: fit([jon, tank, blanket], { az: 0.35, pad: 0.95, el: 8 }) }; };
+
+// 6  I pulled. He pulled harder.   (tug of war with the blanket; John slides toward the bed)
+SHOTS.mm_pull = (t, T, ld) => { look('morning'); showRoom(bedroom); bedroomLook('morning');
+  const win = ease(clamp01((t - ld * 0.4) / (ld * 0.4)));
+  pTank(T, -4.9, -7.4, Math.PI / 2, { expr: win > 0 ? 'smug' : 'angry', y: 2.87 });
+  pJon(T, 0.3 - win * 1.7, -7.0, -Math.PI / 2, { expr: win > 0.2 ? 'shocked' : 'angry', carry: 1 }); jon.rotation.x = (1 - win) * -0.22 + win * 0.1; apronOn(jon);
+  const a = tankMouth(), b = front(jon, 1.1, 3.2), len = a.distanceTo(b);
+  putP(strip, a); strip.lookAt(b); strip.scale.set(1, 1, len);
+  const r = fit([jon, tank], { az: 0.0, pad: 1.35, el: 8 }); return { wide: r, close: r, shake: r }; };
+
+// 7  At dog school, he ate his homework.   (Tank chewing the paper, scraps flying, John in shock)
+SHOTS.mm_school = (t, T) => { look('school'); showRoom(school);
+  pTank(T, 2.4, -4.6, -0.75, { expr: 'smug', talk: 1 });
+  const m = tankMouth(); putP(homework, m.clone().add(V(0, 0.05, 0)), tank.rotation.y + 1.2, 0.8).rotation.z = 1.2;
+  scraps.forEach((s, i) => { const k = ((T * 0.9 + i / 7) % 1), a = i * 2.3; putP(s, m.clone().add(V(Math.cos(a) * k * 1.8, 0.2 + k * 1.6 - k * k * 1.2, Math.sin(a) * k * 1.0)), a + T * 5, 1).rotation.x = T * 4 + i; });
+  pJon(T, -2.0, -3.8, 0.55, { expr: 'shocked', scare: 0.5 }); apronOn(jon);
+  return { wide: fit([jon, tank], { az: 0.1, pad: 1.4, el: 6 }), close: fit([tank], { az: -0.3, pad: 1.2, el: 6 }) }; };
+
+// 8  Dinner was healthy. He wanted my chips.   (John at the table with the broccoli, Tank up on two legs eyeing the bag in his lap)
+SHOTS.mm_dinner = (t, T) => { look('kitchen'); showRoom(kitchen); kitchenLook(false);
+  pJon(T, -0.6, -7.55, 0, { expr: 'worried', sit: 1, y: SEAT_Y(1.7), talk: 0.0 }); apronOn(jon, 1);
+  putP(plate, V(-0.6, TOP, -6.0)); broc.forEach(b => b.visible = true);
+  putP(chipsBag, V(0.9, TOP, -6.5), 0.2, 0.9);
+  pTank(T, 2.4, -7.5, -0.3, { expr: 'tongue', stand: 1 });
+  return { wide: fit([jon, tank, plate], { az: 0.1, pad: 1.3, el: 8 }), close: fit([jon, tank, chipsBag], { az: 0.1, pad: 1.05, el: 8 }) }; };
+
+// 9  He pushed his bowl off the table.   (a swipe, the bowl slides, drops, kibble everywhere)
+SHOTS.mm_bowl = (t, T, ld) => { look('kitchen'); showRoom(kitchen); kitchenLook(false);
+  pJon(T, -0.6, -7.55, 0, { expr: 'shocked', sit: 1, y: SEAT_Y(1.7), talk: 0 }); apronOn(jon, 1);
+  const push = clamp01((t - 0.35) / 0.35);
+  pTank(T, 1.9, -7.6, 0, { expr: 'smug', stand: 1 }); tank.userData.armR.rotation.set(-1.0 - push * 0.6, 0, 0);
+  const slide = ease(clamp01((t - 0.55) / 0.5)), fall = clamp01((t - 1.05) / 0.55);
+  const bx = 1.9 + fall * 0.5, bz = lerp(-6.0, -2.3, slide) + fall * 0.9, by = fall > 0 ? Math.max(0, TOP * (1 - fall * fall) + Math.abs(Math.sin(fall * 9)) * 0.35 * (1 - fall)) : TOP;
+  putP(bowl, V(bx, by, bz), 0, 1).rotation.set(fall * 1.5, 0, fall * 0.7);
+  kibble.forEach((k, i) => { const a = i * 2.1, f = fall > 0.35 ? clamp01((fall - 0.35) / 0.65) : 0; putP(k, V(bx + Math.cos(a) * f * 1.5, 0.12 + Math.sin(f * 3.14) * (0.4 + (i % 3) * 0.2), bz + Math.sin(a) * f * 1.1), 0, f > 0 ? 1 : 0.0001); });
+  putP(plate, V(-0.6, TOP, -6.0));
+  const r = fit([jon, tank], { az: 0.15, pad: 1.45, el: 9, ly: 2.6 }); return { wide: r, close: r, shake: r }; };
+
+// 10  Bedtime, I found him under the blanket. With my phone.   (Tank's head on the pillow, the phone's glow on his face, John in the doorway of the light)
+SHOTS.mm_blanket = (t, T) => { look('night'); showRoom(bedroom); bedroomLook('night');
+  pTank(T, -8.2, -7.6, -Math.PI / 2, { expr: 'smug', y: 2.87 }); putP(blanket, V(-6.6, 3.95, -7.6), 0, 1).scale.set(1, 1.75, 1);
+  const th = headOf(tank); putP(phone, th.clone().add(V(0.9, 0.2, 1.3)), 0.4).rotation.x = -0.2;
+  pJon(T, -1.8, -5.6, -0.65, { expr: 'shocked' }); apronOn(jon);
+  return { wide: fit([jon, tank, blanket], { az: 0.35, pad: 1.1, el: 8 }), close: fit([tank, phone], { az: 0.3, pad: 1.3, el: 8 }) }; };
+
+// 11  By one a.m., I was exhausted. He was wide awake.   (the clock says 1:00; John slumped on the bed, Tank bouncing)
+SHOTS.mm_onea = (t, T) => { look('night'); showRoom(bedroom); bedroomLook('night');
+  pJon(T, -4.9, -7.0, 0.3, { expr: 'sleepy', sit: 1, y: SEAT_Y(2.87), talk: 0 }); jon.rotation.x = 0.28; apronOn(jon, 1);
+  pTank(T, -8.2, -7.8, 0.9, { expr: 'happy', y: 2.87, jump: Math.abs(Math.sin(T * 6)) * 0.9, laugh: 0 });
+  return { wide: fit([jon, tank], { az: 0.3, pad: 1.25, el: 7 }), close: fit([jon], { az: 0.3, pad: 1.15, el: 7 }) }; };
+
+// 12  Then Mom came in with hot chocolate.   (she stands in the lit doorway with a steaming mug)
+SHOTS.mm_cocoa = (t, T) => { look('night'); showRoom(bedroom); bedroomLook('night'); hallway(bedroom, true);
+  pMom(T, 7.4, -8.9, 0.1, { expr: 'happy' }); mom.userData.armR.rotation.set(-1.35, 0, -0.18);
+  const mp = front(mom, 1.3, 2.4).add(V(0.12, 0, 0)); putP(mug, mp, 0, 0.75); steamOn(T, mp.clone().add(V(0, 0.8, 0)));
+  pJon(T, 1.6, -5.4, 0.9, { expr: 'sleepy', talk: 0 }); jon.rotation.x = 0.12; apronOn(jon);
+  return { wide: fit([mom, jon], { az: 0.05, pad: 1.2, el: 6 }), close: fit([mom], { az: 0.05, pad: 0.9, el: 5, fov: 34, minD: 7 }) }; };
+
+// 13  She just said, "Now you know."   (close on Mom)
+SHOTS.mm_knowyou = (t, T) => { look('night'); showRoom(bedroom); bedroomLook('night'); hallway(bedroom, true);
+  pMom(T, 6.6, -8.7, -0.12, { expr: t > 0.4 ? 'smug' : 'happy' }); mom.userData.armR.rotation.set(-1.35, 0, -0.18);
+  const mp = front(mom, 1.3, 2.4).add(V(0.12, 0, 0)); putP(mug, mp, 0, 0.75); steamOn(T, mp.clone().add(V(0, 0.8, 0)));
+  const c = fit([mom], { az: 0.0, pad: 0.8, el: 3, fov: 34, minD: 7.5, ly: 3.4 }); return { wide: c, close: c }; };
+
+// 14  Next morning, I woke up first.   (bright morning, John stretching beside the bed, the clock at 6:00, Tank still asleep)
+SHOTS.mm_wake = (t, T) => { look('morning'); showRoom(bedroom); bedroomLook('morning');
+  pTank(T, -8.2, -7.8, -Math.PI / 2, { expr: 'happyclosed', y: 2.87 }); putP(blanket, V(-6.6, 3.95, -7.8), 0, 1).scale.set(1, 1.75, 1);
+  pJon(T, -2.4, -6.0, 0.35, { expr: 'happy', cheer: 1 }); apronOn(jon);
+  return { wide: fit([jon, tank, blanket], { az: 0.3, pad: 1.1, el: 8 }), close: fit([jon], { az: 0.3, pad: 1.2, el: 6 }) }; };
+
+// 15  I ate the broccoli. All of it.   (fork to mouth, the florets vanish one by one)
+SHOTS.mm_broccoli = (t, T, ld) => { look('kmorning'); showRoom(kitchen); kitchenLook(true);
+  pJon(T, -0.6, -7.55, 0, { expr: 'proud', sit: 1, y: SEAT_Y(1.7), talk: 1 }); apronOn(jon, 1);
+  putP(plate, V(-0.6, TOP, -6.0)); const eaten = Math.floor(clamp01(t / (ld * 0.9)) * 5.4); broc.forEach((b, i) => { b.visible = i >= eaten; });
+  const bite = Math.abs(Math.sin(T * 5.5)); const fp = front(jon, 1.2, 3.1 - 1.6 + bite * 0.5); putP(fork, fp, jon.rotation.y, 1).rotation.x = -0.5;
+  pTank(T, 2.4, -7.5, -0.3, { expr: 'sus', stand: 1 });
+  return { wide: fit([jon, tank, plate], { az: 0.1, pad: 1.3, el: 8 }), close: fit([jon, plate], { az: 0.1, pad: 1.0, el: 8 }) }; };
+
+// 16  Mom almost cried.   (touched, hands together, a tear or two; John beaming)
+SHOTS.mm_cry = (t, T) => { look('kmorning'); showRoom(kitchen); kitchenLook(true);
+  pMom(T, -3.4, -4.6, 0.7, { expr: 'happy' }); mom.userData.armL.rotation.set(-1.15, 0, 0.5); mom.userData.armR.rotation.set(-1.15, 0, -0.5);
+  const h = headOf(mom), ms = mom.scale.y, a = mom.rotation.y;
+  tears.forEach((tr, i) => { const k = ((T * 0.9 + i * 0.5) % 1), sd = i ? 0.3 : -0.3; putP(tr, V(h.x + Math.sin(a) * 0.62 * ms + Math.cos(a) * sd * ms, h.y - 0.1 * ms - k * 0.7 * ms, h.z + Math.cos(a) * 0.62 * ms - Math.sin(a) * sd * ms), 0, 0.8); });
+  pJon(T, 1.2, -7.55, -0.2, { expr: 'proud', sit: 1, y: SEAT_Y(1.7), talk: 0 }); apronOn(jon, 1);
+  return { wide: fit([mom, jon], { az: 0.4, pad: 1.15, el: 6 }), close: fit([mom], { az: 0.5, pad: 1.0, el: 5, fov: 34, minD: 6.5, ly: 3.4 }) }; };
+
+// 17  That night, I checked on her.   (John peeks in through the lit doorway; Mom is a quiet mound under the blanket, a faint blue glow leaking out)
+SHOTS.mm_check = (t, T, ld) => { look('momnight'); showRoom(momRoom); hallway(momRoom, true);
+  const w = ease(clamp01(t / (ld * 0.8)));
+  pJon(T, lerp(6.6, 6.0, w), -8.6, -0.55, { expr: 'sus', talk: 0 }); jon.rotation.x = 0.12 + 0.1 * w; apronOn(jon);
+  putP(blanket, V(-3.0, 3.35, -6.0), 0, 1).scale.set(1.3, 1.25, 1.5);
+  putP(phone, V(-3.0, 4.7, -6.0), 0, 0.001); phone.userData.light.intensity = 11;
+  return { wide: fit([jon, blanket], { az: 0.0, pad: 1.5, el: 6 }), close: fit([jon], { az: 0.15, pad: 1.0, el: 5, fov: 34, minD: 7 }) }; };
+
+// 18  Mom. Under her blanket. On her phone. At two a.m.   (the punchline: the phone's glow on her face, the clock at 2:00)
+SHOTS.mm_mompho = (t, T) => { look('momnight'); showRoom(momRoom);
+  pMom(T, -3.0, -8.3, 0, { expr: 'laugh', sit: 1, y: SEAT_Y(2.6) }); mom.userData.armL.rotation.set(-1.3, 0, 0.2); mom.userData.armR.rotation.set(-1.3, 0, -0.2);
+  putP(blanket, V(-3.0, 3.0, -6.6), 0, 1).scale.set(1.3, 0.75, 0.75);
+  putP(phone, front(mom, 1.3, 2.9 - 1.6), mom.rotation.y + Math.PI).rotation.x = -0.35; phone.userData.light.intensity = 16;
+  return { wide: fit([mom, blanket], { az: 0.0, pad: 1.45, el: 6 }), close: fit([mom], { az: 0.0, pad: 0.6, el: 2, fov: 32, minD: 6.5, ly: 4.0 }) }; };
+// ================================================================ frame driver (pure function of T, so any split of the frame range renders identical pictures)
+const dustBase = Float32Array.from(dust.geometry.attributes.position.array);
+function resetFrame() {
+  CAST.forEach(o => o.visible = false);
+  PROPS.forEach(g => { g.visible = false; g.scale.set(1, 1, 1); g.rotation.set(0, 0, 0); }); broc.forEach(b => b.visible = true);
+  phone.userData.light.intensity = 9; ROOMS.forEach(r => { if (r.userData.hallMat) hallway(r, false); });
+}
+window.renderFrame = (T) => {
+  const L = lineAt(T), lt = T - L.start, ld = L.end - L.start;
+  resetFrame();
+  const rigs = SHOTS[L.shot](lt, T, ld, L);
+  const part = L.parts.find(p => T >= p.start && T < p.end) || L.parts[L.parts.length - 1], pt = T - part.start;
+  const wide = rigs.wide, close = rigs.close || rigs.wide; let r;
+  if (part.kind === 'punch') { const k = ease(pt / 0.3); r = { p: wide.p.clone().lerp(close.p, k), l: wide.l.clone().lerp(close.l, k), fov: lerp(wide.fov, close.fov, k) }; }
+  else if (part.kind === 'zoomin' || part.kind === 'zoomout') { const k = ease(Math.min(1, pt / Math.max(0.4, (part.end - part.start) * 0.92)));
+    const a = part.kind === 'zoomin' ? wide : close, b = part.kind === 'zoomin' ? close : wide; r = { p: a.p.clone().lerp(b.p, k), l: a.l.clone().lerp(b.l, k), fov: lerp(a.fov, b.fov, k) }; }
+  else if (part.kind === 'shake') r = rigs.shake || wide;
+  else if (part.kind === 'low') { const d = wide.p.clone().sub(wide.l), lp = wide.l.clone().add(d.multiplyScalar(0.62)); lp.y = Math.max(0.8, wide.l.y * 0.3); const ll = wide.l.clone(); ll.y += 1.4; r = { p: lp, l: ll, fov: wide.fov + 6 }; }
+  else r = part.kind === 'close' ? close : wide;
+  const p = r.p.clone(), l = r.l.clone();
+  p.lerp(l, Math.min(0.12, pt * 0.05));                                                        // the slow push-in every shot gets
+  if (part.kind === 'shake') { const a = 0.22; p.x += Math.sin(T * 47) * a; p.y += Math.cos(T * 39) * a; l.x += Math.sin(T * 31) * a; }
+  cam.position.copy(p); cam.fov = r.fov; cam.updateProjectionMatrix(); cam.lookAt(l);
+  lampL.position.copy((allRooms.living.visible ? living : kitchen.visible ? kitchen : bedroom).userData.lamp || V(-2.4, 4.6, -8.8));
+  if (bedroom.visible) lampL.position.set(-2.4, 4.6, -8.2);
+  const pa = dust.geometry.attributes.position; for (let i = 0; i < pa.count; i++) pa.setY(i, (dustBase[i * 3 + 1] + T * 0.16) % 13); pa.needsUpdate = true;
+  bokeh.uniforms.focus.value = cam.position.distanceTo(l);
+  comp.render();
+};
+window.READY = true;
+</script></body></html>

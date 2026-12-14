@@ -76,8 +76,18 @@ export function drawFace(g, expr, { lookX = 0, lookY = 0, blink = 0, talk = 0, l
   else { brow(L - 15, by - 1, L + 13, by - 3, L, by - 7); brow(R - 13, by - 3, R + 15, by - 1, R, by - 7); }
   // mouth (small)
   const M = fox ? 168 : 160; g.strokeStyle = ink; g.lineWidth = 4.5;
-  const open = (w, h, y = M + 2) => { g.fillStyle = '#5a1f1f'; g.beginPath(); g.ellipse(128, y, w, h, 0, 0, 7); g.fill(); g.lineWidth = 3; g.stroke(); };
-  if (talk > 0.5 && expr !== 'laugh' && expr !== 'shocked') { const lv = Math.round(talk); if (lv >= 3) open(8, 15, M + 5); else if (lv === 2) open(14, 10); else open(10, 6); }
+  const open = (w, h, y = M + 2, teeth = true) => {
+    g.fillStyle = '#5a1f1f'; g.beginPath(); g.ellipse(128, y, w, h, 0, 0, 7); g.fill();
+    if (teeth) {   // Bobo's talking mouth: a white upper row of teeth inside the opening
+      g.save(); g.beginPath(); g.ellipse(128, y, w, h, 0, 0, 7); g.clip();
+      const th = Math.max(4, h * 0.52); g.fillStyle = '#ffffff'; g.fillRect(128 - w, y - h, w * 2, th);
+      g.fillStyle = 'rgba(0,0,0,0.20)'; for (let i = -2; i <= 2; i++) g.fillRect(128 + i * w * 0.40 - 1, y - h, 2, th);
+      g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(128 - w, y - h + th - 2, w * 2, 2);
+      g.restore();
+    }
+    g.lineWidth = 3; g.strokeStyle = ink; g.beginPath(); g.ellipse(128, y, w, h, 0, 0, 7); g.stroke();
+  };
+  if (talk > 0.5 && expr !== 'laugh' && expr !== 'shocked') { const lv = Math.round(talk); if (lv >= 3) open(14, 20, M + 5); else if (lv === 2) open(20, 14); else open(16, 9); }
   else switch (expr) {
     case 'happy': case 'happyclosed': line([110, M - 2, 128, M + 12, 146, M - 2], 4.5); break;
     case 'laugh': g.fillStyle = '#5a1f1f'; g.beginPath(); g.moveTo(106, M - 6); g.lineTo(150, M - 6); g.quadraticCurveTo(148, M + 22, 128, M + 22); g.quadraticCurveTo(108, M + 22, 106, M - 6); g.fill();
@@ -91,7 +101,7 @@ export function drawFace(g, expr, { lookX = 0, lookY = 0, blink = 0, talk = 0, l
     case 'sus': line([114, M + 4, 130, M + 3, 146, M + 1], 4.5); break;
     case 'evil': g.fillStyle = '#5a1f1f'; g.beginPath(); g.moveTo(98, M - 6); g.quadraticCurveTo(128, M + 26, 158, M - 6); g.quadraticCurveTo(128, M + 2, 98, M - 6); g.fill(); g.fillStyle = '#ffffff'; for (let i = 0; i < 5; i++) g.fillRect(106 + i * 9.5, M - 4, 7, 7); break;
     case 'worried': g.lineWidth = 4.5; g.beginPath(); g.moveTo(112, M + 6); g.quadraticCurveTo(120, M - 2, 128, M + 6); g.quadraticCurveTo(136, M + 14, 144, M + 6); g.stroke(); break;
-    case 'shocked': open(9, 13, M + 4); break;
+    case 'shocked': open(9, 13, M + 4, false); break;
     case 'scared': g.lineWidth = 4; g.beginPath(); g.moveTo(108, M + 4); for (let i = 0; i <= 8; i++) g.lineTo(108 + i * 5, M + 4 + (i % 2 ? -4 : 4)); g.stroke(); break;
     case 'angry': case 'sad': line([112, M + 8, 128, M - 4, 144, M + 8], 4.5); break;
     case 'meh': line([114, M + 2, 128, M + 3, 142, M + 2], 4.5); break;
@@ -140,17 +150,55 @@ function shirtTex(color, style) {
   else if (style === 'uniform') { g.fillStyle = '#ffd54f'; g.beginPath(); g.arc(80, 80, 16, 0, 7); g.fill(); g.fillStyle = shade(0.25); g.fillRect(124, 0, 8, 256); g.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) g.fillRect(138, 40 + i * 50, 8, 8); }
   else if (style === 'stripes') { g.fillStyle = 'rgba(255,255,255,0.75)'; for (let i = 0; i < 6; i++) g.fillRect(0, 30 + i * 40, 256, 14); }
   else if (style === 'apron') { g.fillStyle = '#ffffff'; g.fillRect(64, 60, 128, 196); g.fillStyle = '#f48fb1'; g.fillRect(90, 140, 76, 40); }
+  // ---- STYLE v5 real fabrics: the reference puts woven cloth on blocky bodies. Flat colour reads as cheap Roblox.
+  else if (style === 'plaid') {
+    g.fillStyle = 'rgba(0,0,0,0.20)'; g.fillRect(0, 0, 256, 256);
+    const band = (a, w, off, vert) => { g.fillStyle = `rgba(255,255,255,${a})`; for (let i = off; i < 256; i += 64) vert ? g.fillRect(i, 0, w, 256) : g.fillRect(0, i, 256, w); };
+    band(0.34, 26, 4, false); band(0.34, 26, 4, true); band(0.15, 9, 44, false); band(0.15, 9, 44, true);
+    g.strokeStyle = 'rgba(0,0,0,0.30)'; g.lineWidth = 2;
+    for (let i = 0; i < 256; i += 64) { g.beginPath(); g.moveTo(i + 38, 0); g.lineTo(i + 38, 256); g.moveTo(0, i + 38); g.lineTo(256, i + 38); g.stroke(); }
+    g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(119, 0, 18, 256);                                   // button placket
+    g.fillStyle = '#f7f3e8'; for (let y = 28; y < 256; y += 52) { g.beginPath(); g.arc(128, y, 5, 0, 7); g.fill(); }
+  }
+  else if (style === 'floral') {
+    g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(0, 0, 256, 256);
+    const pet = ['#ffd3e2', '#fff6cf', '#cfe9ff', '#ffe0c2'];
+    for (let i = 0; i < 44; i++) { const x = (i * 73) % 246 + 5, y = (i * 131) % 246 + 5, r = 5 + (i % 3) * 2;
+      g.fillStyle = 'rgba(60,110,60,0.45)'; g.fillRect(x - 1, y + r, 2, r + 3);
+      g.fillStyle = pet[i % 4]; for (let k = 0; k < 5; k++) { const a = k * 1.2566; g.beginPath(); g.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.72, 0, 7); g.fill(); }
+      g.fillStyle = '#f6c667'; g.beginPath(); g.arc(x, y, r * 0.6, 0, 7); g.fill(); }
+  }
+  else if (style === 'knit') {
+    g.strokeStyle = 'rgba(255,255,255,0.20)'; g.lineWidth = 3;
+    for (let x = 5; x < 256; x += 12) { g.beginPath(); for (let y = 0; y <= 256; y += 8) g.lineTo(x + ((y / 8) % 2 ? 3 : -3), y); g.stroke(); }
+    g.fillStyle = 'rgba(0,0,0,0.10)'; for (let y = 0; y < 256; y += 8) g.fillRect(0, y, 256, 2);
+  }
   else { g.fillStyle = shade(0.18); g.beginPath(); g.moveTo(96, 0); g.quadraticCurveTo(128, 34, 160, 0); g.fill(); // tee collar
     if (style === 'star') { g.fillStyle = '#ffeb3b'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 18 : 40; g.lineTo(128 + Math.cos(a) * rr, 120 + Math.sin(a) * rr); } g.fill(); }
     if (style === 'cube') { g.fillStyle = '#ffffff'; g.fillRect(104, 96, 48, 48); g.fillStyle = color; g.fillRect(112, 104, 32, 32); } }
+  if (['plaid','floral','knit'].includes(style)) weave(g, 256, 256);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// STYLE v5: a fine woven grain over every garment so cloth never reads as flat plastic.
+function weave(g, w, h) {
+  g.save(); g.globalAlpha = 0.07;
+  for (let y = 0; y < h; y += 2) { g.fillStyle = (y % 4) ? '#000000' : '#ffffff'; g.fillRect(0, y, w, 1); }
+  for (let x = 0; x < w; x += 3) { g.fillStyle = (x % 6) ? '#000000' : '#ffffff'; g.fillRect(x, 0, 1, h); }
+  g.restore();
 }
 function pantsTex(color, style) {
   const cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; const g = cv.getContext('2d');
   g.fillStyle = color; g.fillRect(0, 0, 64, 128);
   g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(28, 0, 4, 128); g.fillRect(0, 0, 6, 128);
   g.strokeStyle = 'rgba(0,0,0,0.15)'; g.lineWidth = 2; for (let y = 70; y < 120; y += 18) { g.beginPath(); g.moveTo(8, y); g.quadraticCurveTo(32, y + 6, 56, y); g.stroke(); }
-  if (style === 'jeans') { g.strokeStyle = 'rgba(255,220,150,0.5)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(10, 0); g.lineTo(10, 128); g.stroke(); }
+  if (style === 'jeans') { g.strokeStyle = 'rgba(255,220,150,0.5)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(10, 0); g.lineTo(10, 128); g.stroke(); g.setLineDash([]); }
+  else if (style === 'cord') { g.fillStyle = 'rgba(0,0,0,0.13)'; for (let x = 0; x < 64; x += 4) g.fillRect(x, 0, 2, 128); }
+  else if (style === 'plaid') { g.fillStyle = 'rgba(255,255,255,0.22)'; for (let i = 0; i < 64; i += 16) g.fillRect(i, 0, 6, 128); for (let i = 0; i < 128; i += 16) g.fillRect(0, i, 64, 6);
+    g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1; for (let i = 10; i < 64; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 128); g.stroke(); } }
+  else if (style === 'floral') { for (let i = 0; i < 30; i++) { const x = (i * 29) % 58 + 3, y = (i * 47) % 122 + 3;
+    g.fillStyle = ['#ffd3e2', '#fff6cf', '#cfe9ff'][i % 3]; g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill();
+    g.fillStyle = '#f6c667'; g.beginPath(); g.arc(x, y, 1.3, 0, 7); g.fill(); } }
+  if (['cord','plaid','floral'].includes(style)) weave(g, 64, 128);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -255,7 +303,7 @@ const hsh = (n) => { const x = Math.sin(n * 91.7) * 43758.5453; return x - Math.
 export function talkLevel(T, talk, seed = 0) { if (!talk) return 0; const n = Math.floor(T * 11 + seed); const r = hsh(n + seed * 7); return r < 0.18 ? 0 : r < 0.5 ? 1 : r < 0.85 ? 2 : 3; }
 export function browLift(T, talk, seed = 0, hit = 0) { const beat = talk ? (hsh(Math.floor(T * 2.6) + seed) < 0.45 ? 7 : 0) : 0; return Math.max(beat, hit * 14); }
 export function headActing(neck, T, talk, hit, seed = 0) {
-  if (talk) { neck.rotation.x += Math.sin(T * 5.3 + seed) * 0.07 * talk; neck.rotation.z += Math.sin(T * 2.9 + seed) * 0.07 * talk; }
+  // Fikri 13 Dec: the characters' heads must NOT move while they talk. Only the mouth acts.
   if (hit) { const k = hit * (0.5 + 0.5 * Math.sin(T * 18)); neck.scale.set(1 + 0.12 * k, 1 + 0.18 * hit, 1 + 0.12 * k); neck.rotation.z += Math.sin(T * 11) * 0.12 * hit; }
   else neck.scale.set(1, 1, 1);
 }
