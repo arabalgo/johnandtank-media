@@ -1,0 +1,369 @@
+{
+ "duration": 35.17,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "gr_grounded",
+   "fx": null,
+   "start": 0.0,
+   "end": 1.485,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 0.0,
+     "end": 1.485
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "shot": "gr_mom",
+   "fx": null,
+   "start": 1.485,
+   "end": 2.882,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 1.485,
+     "end": 2.882
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "shot": "gr_class",
+   "fx": null,
+   "start": 2.882,
+   "end": 4.164,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 2.882,
+     "end": 4.164
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "shot": "gr_d",
+   "fx": null,
+   "start": 4.164,
+   "end": 5.693,
+   "parts": [
+    {
+     "kind": "punch",
+     "start": 4.164,
+     "end": 5.693
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "shot": "gr_hide",
+   "fx": null,
+   "start": 5.693,
+   "end": 6.932,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 5.693,
+     "end": 6.932
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "shot": "gr_ballin",
+   "fx": null,
+   "start": 6.932,
+   "end": 8.151,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 6.932,
+     "end": 8.151
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "shot": "gr_vase",
+   "fx": null,
+   "start": 8.151,
+   "end": 9.484,
+   "parts": [
+    {
+     "kind": "zoomin",
+     "start": 8.151,
+     "end": 9.484
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "shot": "gr_play",
+   "fx": null,
+   "start": 9.484,
+   "end": 10.636,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 9.484,
+     "end": 10.636
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "shot": "gr_crash",
+   "fx": null,
+   "start": 10.636,
+   "end": 12.233,
+   "parts": [
+    {
+     "kind": "shake",
+     "start": 10.636,
+     "end": 12.233
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "shot": "gr_gum",
+   "fx": null,
+   "start": 12.233,
+   "end": 13.371,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 12.233,
+     "end": 13.371
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "shot": "gr_cake",
+   "fx": null,
+   "start": 13.371,
+   "end": 14.838,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 13.371,
+     "end": 14.838
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "shot": "gr_neigh",
+   "fx": null,
+   "start": 14.838,
+   "end": 15.909,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 14.838,
+     "end": 15.909
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "shot": "gr_bite",
+   "fx": null,
+   "start": 15.909,
+   "end": 17.216,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 15.909,
+     "end": 17.216
+    }
+   ]
+  },
+  {
+   "i": 14,
+   "shot": "gr_tankcake",
+   "fx": null,
+   "start": 17.216,
+   "end": 18.202,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 17.216,
+     "end": 18.202
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "shot": "gr_bath",
+   "fx": null,
+   "start": 18.202,
+   "end": 19.618,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 18.202,
+     "end": 19.618
+    }
+   ]
+  },
+  {
+   "i": 16,
+   "shot": "gr_shampoo",
+   "fx": null,
+   "start": 19.618,
+   "end": 20.891,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 19.618,
+     "end": 20.891
+    }
+   ]
+  },
+  {
+   "i": 17,
+   "shot": "gr_flood",
+   "fx": null,
+   "start": 20.891,
+   "end": 22.071,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 20.891,
+     "end": 22.071
+    }
+   ]
+  },
+  {
+   "i": 18,
+   "shot": "gr_clean",
+   "fx": null,
+   "start": 22.071,
+   "end": 23.37,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 22.071,
+     "end": 23.37
+    }
+   ]
+  },
+  {
+   "i": 19,
+   "shot": "gr_perfect",
+   "fx": null,
+   "start": 23.37,
+   "end": 24.777,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 23.37,
+     "end": 24.777
+    }
+   ]
+  },
+  {
+   "i": 20,
+   "shot": "gr_door",
+   "fx": null,
+   "start": 24.777,
+   "end": 26.329,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 24.777,
+     "end": 26.329
+    }
+   ]
+  },
+  {
+   "i": 21,
+   "shot": "gr_knew",
+   "fx": null,
+   "start": 26.329,
+   "end": 27.935,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 26.329,
+     "end": 27.935
+    }
+   ]
+  },
+  {
+   "i": 22,
+   "shot": "gr_how",
+   "fx": null,
+   "start": 27.935,
+   "end": 28.959,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 27.935,
+     "end": 28.959
+    }
+   ]
+  },
+  {
+   "i": 23,
+   "shot": "gr_who",
+   "fx": null,
+   "start": 28.959,
+   "end": 30.219,
+   "parts": [
+    {
+     "kind": "punch",
+     "start": 28.959,
+     "end": 30.219
+    }
+   ]
+  },
+  {
+   "i": 24,
+   "shot": "gr_partner",
+   "fx": null,
+   "start": 30.219,
+   "end": 31.469,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 30.219,
+     "end": 31.469
+    }
+   ]
+  },
+  {
+   "i": 25,
+   "shot": "gr_flop",
+   "fx": null,
+   "start": 31.469,
+   "end": 32.506,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 31.469,
+     "end": 32.506
+    }
+   ]
+  },
+  {
+   "i": 26,
+   "shot": "gr_medal",
+   "fx": null,
+   "start": 32.506,
+   "end": 35.17,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 32.506,
+     "end": 35.17
+    }
+   ]
+  }
+ ]
+}
