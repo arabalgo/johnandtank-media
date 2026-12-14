@@ -478,7 +478,7 @@ const SHOTS = SHOTSJ;
 const BGX = 6000;
 const BGW = new THREE.Group(); scene.add(BGW);
 const PLATE_Z = -56, PLATE_H = 96, PLATE_W = PLATE_H * 576 / 976, EYE = 4.5, HORIZON = 0.62;
-const bgTex = new THREE.TextureLoader().load('bg/harbour.jpg'); bgTex.colorSpace = THREE.SRGBColorSpace;
+const bgTex = new THREE.TextureLoader().load('ext/bg/harbour.jpg'); bgTex.colorSpace = THREE.SRGBColorSpace;
 const plate = new THREE.Mesh(new THREE.PlaneGeometry(PLATE_W, PLATE_H),
   new THREE.MeshBasicMaterial({ map: bgTex, fog: false, toneMapped: false }));
 plate.position.set(BGX, EYE + HORIZON * PLATE_H - PLATE_H / 2, PLATE_Z); BGW.add(plate);
