@@ -95,11 +95,11 @@ function look(set, mood) {
 // ================================================================ STREET (soft suburb, John's house on the left at x = -27)
 const ST = SETS.street;
 { add(box(420, 0.4, 420), clay('#eef3f9', { roughness: 0.95 }), [0, -0.2, -40], ST);
-  for (const s of [-1, 1]) add(rbox(2.2, 0.9, 420, 0.4), clay('#ffffff', { roughness: 1 }), [s * 7.2, 0.3, -40], ST);
+  for (const s of [1]) add(rbox(2.2, 0.9, 420, 0.4), clay('#ffffff', { roughness: 1 }), [s * 7.2, 0.3, -40], ST);
   add(rbox(13, 0.3, 420, 0.1), clay('#8e939c'), [0, 0.05, -40], ST);
   for (let i = 0; i < 40; i++) add(rbox(0.4, 0.05, 3.2, 0.02), clay('#f6d36a'), [0, 0.22, 120 - i * 9], ST);
-  for (const s of [-1, 1]) { add(rbox(4, 0.5, 420, 0.2), clay('#ece3d4'), [s * 8.6, 0.25, -40], ST);
-    for (let i = 0; i < 70; i++) add(box(4.02, 0.52, 0.06), clay('#d6ccbc'), [s * 8.6, 0.25, 120 - i * 6], ST); }
+  for (const s of [-1, 1]) { add(rbox(4, 0.12, 420, 0.05), clay('#ece3d4'), [s * 8.6, 0.06, -40], ST);
+    for (let i = 0; i < 70; i++) add(box(4.02, 0.13, 0.06), clay('#d6ccbc'), [s * 8.6, 0.06, 120 - i * 6], ST); }
 }
 const HOUSEWIN = new THREE.MeshStandardMaterial({ color: '#9cc9ef', roughness: 0.2, emissive: '#ffc46b', emissiveIntensity: 0 });
 function softHouse(x, z, ry, wall, roof, door, opts = {}) {
@@ -149,7 +149,7 @@ softHouse(27, -34, -Math.PI / 2, '#ffd2bd', '#b4574a', '#3f7fd6');
 softHouse(-27, 34, Math.PI / 2, '#cfe2f6', '#4a6588', '#d65a5a'); softHouse(27, 34, -Math.PI / 2, '#fff1c9', '#8a6a3a', '#4f9a62');
 softHouse(-27, -68, Math.PI / 2, '#f6c9d4', '#8a4a5a', '#3f7fd6'); softHouse(27, -68, -Math.PI / 2, '#d6efc2', '#4a7a3a', '#b0603a');
 for (const s of [1]) for (const z of [34, 0, -34, -68]) { picket(s * 11.3, z - 15, z - 2.0); picket(s * 11.3, z + 2.0, z + 15); }
-for (const [x, z, s, k] of [[-17, -10, 1.1, 'round'], [17, 11, 1.05, 'round'], [17, -12, 1.1, 'pine'], [-17, -46, 1.1, 'pine'], [17, -46, 1.0, 'round'],
+for (const [x, z, s, k] of [[17, 11, 1.05, 'round'], [17, -12, 1.1, 'pine'], [-17, -46, 1.1, 'pine'], [17, -46, 1.0, 'round'],
   [-17, 46, 1.0, 'round'], [17, 44, 1.1, 'pine'], [-40, -18, 1.5, 'pine'], [40, 18, 1.5, 'pine'], [-42, 20, 1.6, 'round'], [44, -20, 1.6, 'round'], [-17, -80, 1.1, 'round'], [17, -78, 1.0, 'pine']]) softTree(x, z, s, k);
 for (const [x, z] of [[13, -6], [13, 6], [-20, -11], [20, -8]]) softBush(x, z, 1, ['#ff6f91', '#ffd166', '#ffffff']);
 for (const [x, z] of [[7.2, 18], [7.2, -18], [7.2, -52], [-7.2, -60], [-7.2, 26]]) lampPost(x, z);
@@ -161,7 +161,7 @@ const CLOUDS = G(ST, [0, 0, 0]);
 for (let c = 0; c < 9; c++) { const g = G(CLOUDS, [(hash(c) - 0.5) * 260, 48 + hash(c + 1) * 26, -120 - hash(c + 2) * 90]);
   for (let i = 0; i < 5; i++) { const m = add(sph(5 + hash(c * 7 + i) * 3, 18), clay('#ffffff', { roughness: 1 }), [i * 5 - 10, Math.sin(i) * 1.5, 0], g); m.castShadow = false; } }
 // John's yard: Tank's dog house, mailbox, ball, bone, flowers; Gran's: a bench and a garden of flowers
-const doghouse = G(ST, [-19.0, 0, -12.5], [0, Math.PI / 2 + 0.3, 0]);
+const doghouse = G(ST, [-24.0, 0, -12.5], [0, Math.PI / 2 + 0.3, 0]);
 { add(rbox(4.2, 3.4, 4.4, 0.35), clay('#d9544a'), [0, 1.7, 0], doghouse);
   const rg = new THREE.CylinderGeometry(1, 1, 1, 3, 1); rg.rotateZ(Math.PI / 2); const r = add(rg, clay('#f4ede2'), [0, 4.2, 0], doghouse); r.scale.set(4.8, 1.7, 2.9); r.rotation.y = Math.PI / 2;
   add(rbox(2.0, 2.3, 0.3, 0.9), clay('#3a2420'), [0, 1.25, 2.12], doghouse);
@@ -622,7 +622,7 @@ XT.oursTree = xmasTree(XT.ours, { seed: 11, orn: 26 }); XT.oursTree.position.y =
 XT.oursOrn = add(sph(0.5, 14), gloss('#e63946'), [0, 3.2, 1.0], XT.ours);   // the one ornament on the twig
 XT.princessTree = xmasTree(ST, { x: -16.2, z: -31.5, seed: 13, gold: true, crown: true, tiers: 5, orn: 40, lights: 50, plastic: true, green: '#2f9a66' }); XT.princessTree.scale.setScalar(1.7);
 { const base = add(rbox(4.4, 1.2, 4.4, 0.2), clay('#c9d6df', { roughness: 0.3 }), [-16.2, 0.6, -31.5], ST); XT.base = base; }
-XT.sprout = G(ST, [-12.6, 0, -27.0]); XT.sproutTree = xmasTree(XT.sprout, { seed: 17, tiers: 2, orn: 6, lights: 10 }); XT.sproutTree.scale.setScalar(0.55);
+XT.sprout = G(ST, [-12.4, 0, -23.3]); XT.sproutTree = xmasTree(XT.sprout, { seed: 17, tiers: 2, orn: 6, lights: 10 }); XT.sproutTree.scale.setScalar(0.55);
 { const b = G(XT.sprout, [0.4, 0.15, 0.6], [0, 0.5, 0.15]); add(cap(0.18, 1.3), clay('#fffaf0'), [0, 0, 0], b, [0, 0, Math.PI / 2]);
   for (const s of [-1, 1]) for (const t of [-1, 1]) add(sph(0.24, 10), clay('#fffaf0'), [s * 0.85, 0, t * 0.17], b); }
 // price tag on Princess's tree
@@ -674,8 +674,8 @@ function pawTrail(a, b, k) { PAWS.forEach((m, i) => { const f = i / PAWS.length;
 const inHand = (p, side = 'R', off = 1.35) => { const u = p.userData; const arm = side === 'R' ? u.armR : u.armL; const el = arm.userData && arm.userData.elbow ? arm.userData.elbow : arm; el.updateWorldMatrix(true, true); return el.localToWorld(V(0, -off, 0.1)); };
 const ourTreeAt = (s) => { XT.oursTree.scale.setScalar(s); XT.oursOrn.visible = s < 0.45; };
 function xtState(o = {}) {   // the street's state for this moment of the story
-  XT.gran.scale.setScalar(o.gran ?? 1.0); ourTreeAt(o.ours ?? 0.22); XT.sprout.visible = !!o.sprout; XT.sproutTree.scale.setScalar(0.55 * (o.sprout ?? 0));
-  treeLights(XT.gran, o.night ? 1 : 0.4); treeLights(XT.oursTree, o.oursLights ?? 0); treeLights(XT.princessTree, o.night ? 0.9 : 0.5); treeLights(XT.sproutTree, 1);
+  XT.gran.scale.setScalar(o.gran ?? 1.0); ourTreeAt(o.ours ?? 0.22); XT.sprout.visible = !!o.sprout; XT.sproutTree.scale.setScalar(0.8 * (o.sprout ?? 0));
+  treeLights(XT.gran, o.night ? 1 : 0.4); treeLights(XT.oursTree, o.oursLights ?? 0); treeLights(XT.princessTree, o.night ? 0.9 : 0.5); treeLights(XT.sproutTree, 2.2);
   XT.scarf.visible = !!o.scarf;
 }
 
@@ -686,7 +686,7 @@ const SHOTS = {
   // 1 In this town, trees grow when you give.  (frame 1: our tiny twig in a pot, a street of glowing trees behind it)
   xt_hook: (t, T, d) => { look('street', 'snow'); xtState({ ours: 0.22 }); snowAt(T, P(-16, 0, -6));
     const tp = tw(); const k = ease(t / d);
-    return mix(rig(P(-18.3, 3.0, 14.0), P(-18.6, 5.2, -14), 40, tp, 0.6), rig(P(-18.4, 2.9, 12.6), P(-18.6, 5.4, -14), 38, tp, 0.7), k); },
+    return mix(rig(P(-19.2, 1.7, 11.5), P(-16.8, 8.5, -31), 50, tp, 0.45), rig(P(-19.2, 1.7, 10.6), P(-16.8, 8.8, -31), 48, tp, 0.5), k); },
   // 2 Grandma gave cookies. Her tree shot up.
   xt_gran: (t, T, d) => { look('street', 'snow'); const g = ease(clamp01((t - 0.45) / 0.6)); xtState({ ours: 0.22, gran: 0.75 + 0.6 * g }); snowAt(T, P(14, 0, -2));
     pose(gran, T, 13.4, -0.6, -Math.PI / 2 - 0.2, { expr: 'happy', talk: 0 }); gran.userData.armL.rotation.set(-1.3, 0, 0.2); gran.userData.armR.rotation.set(-1.3, 0, -0.2);
@@ -704,7 +704,7 @@ const SHOTS = {
     truck.visible = true; truck.position.set(BASE - 3.0, 0, -31); truck.rotation.set(0, Math.PI, 0);
     prin(T, -4.6 - 2.0 * ease(t / d), -21.5, -Math.PI / 2, { expr: 'smug', walk: 1, shades: true });
     const pts = [...corners(princess), ...around(headPos(princess), 2.2)];
-    return mix(fit(pts, { az: 0.45, el: 12, pad: 1.0, fov: 40, f: headPos(princess), ap: 1.0 }), fit(pts, { az: 0.3, el: 11, pad: 0.92, fov: 38, f: headPos(princess), ap: 1.0 }), ease(t / d)); },
+    return mix(fit(pts, { az: -0.75, el: 12, pad: 1.0, fov: 40, f: headPos(princess), ap: 1.0, maxD: 9 }), fit(pts, { az: -0.85, el: 11, maxD: 9, pad: 0.92, fov: 38, f: headPos(princess), ap: 1.0 }), ease(t / d)); },
   // 5 She had the biggest tree in town.  (low angle, the tree goes up out of frame)
   xt_big: (t, T, d) => { look('street', 'snow'); xtState({ ours: 0.22 }); snowAt(T, P(-12, 0, -26));
     prin(T, -11.4, -26.8, Math.PI / 2 - 0.4, { expr: 'smug', shades: true });
@@ -765,7 +765,7 @@ const SHOTS = {
   // 16 That night, I heard crying next door.
   xt_crying: (t, T, d) => { look('street', 'night'); xtState({ ours: 0.62, night: 1 }); snowAt(T, P(-18, 0, 0), 0.7);
     john(T, -19.4, -1.2, Math.PI / 2 - 0.2, { expr: 'worried', talk: 0, look: -0.8 * ease(clamp01((t - 0.3) / 0.4)) }); jon.userData.armR.rotation.set(-2.6, 0, -0.9);
-    const k = ease(t / d); return mix(rig(P(-11.0, 3.8, 6.0), P(-19.0, 3.4, -3.0), 40, headPos(jon), 0.8), rig(P(-11.8, 3.7, 5.0), P(-19.0, 3.5, -3.0), 38, headPos(jon), 0.9), k); },
+    const pj = [...corners(jon), ...around(headPos(jon), 1.6)]; return mix(fit(pj, { az: 1.05, el: 8, pad: 1.1, fov: 40, f: headPos(jon), ap: 0.9, maxD: 12 }), fit(pj, { az: 1.0, el: 7, pad: 1.0, fov: 38, f: headPos(jon), ap: 0.9, maxD: 12 }), ease(t / d)); },
   // 17 Princess sat alone under her tree.
   xt_alone: (t, T, d) => { look('street', 'night'); xtState({ ours: 0.62, night: 1 }); snowAt(T, P(-12, 0, -28), 0.8);
     prin(T, -11.8, -28.6, Math.PI / 2 + 0.2, { expr: 'sad', shades: false });
@@ -788,15 +788,14 @@ const SHOTS = {
     const hp = headPos(tank); return fit(corners(tank), { az: 1.1, el: 22, pad: 1.35, fov: 40, f: hp, ap: 0.8, maxD: 16 }); },
   // 21 He dropped his bone at her paws.
   xt_drop: (t, T, d) => { look('street', 'night'); xtState({ ours: 0.62, night: 1 }); snowAt(T, P(-12, 0, -27), 0.6);
-    prin(T, -12.2, -29.6, 0.1, { expr: 'shocked', shades: false }); dogTank(T, -12.6, -24.2, Math.PI, { expr: 'sus' }); tail(tank, 'still', T);
+    prin(T, -12.0, -27.2, 0.1, { expr: 'shocked', shades: false }); dogTank(T, -12.4, -18.0, Math.PI, { expr: 'sus' }); tail(tank, 'still', T);
     const m = TM(); const f = ease(clamp01((t - 0.25) / 0.35)); putBone(V(m.x, lerp(m.y, 0.25, f), lerp(m.z, m.z - 1.0, f)), Math.PI / 2);
-    const pts = corners(princess, tank);
-    return mix(fit(pts, { az: 1.5, el: 15, pad: 1.05, fov: 40, f: boneP.position.clone(), ap: 0.9, maxD: 14 }), fit(pts, { az: 1.5, el: 14, pad: 0.98, fov: 38, f: boneP.position.clone(), ap: 0.9, maxD: 14 }), ease(t / d)); },
+    const k2 = ease(t / d); return mix(rig(P(-8.0, 4.6, -11.5), P(-12.0, 1.3, -26), 38, boneP.position.clone(), 0.8), rig(P(-8.3, 4.4, -12.2), P(-12.0, 1.3, -26), 36, boneP.position.clone(), 0.8), k2); },
   // 22 His favourite bone. His only bone.
   xt_only: (t, T, d) => { look('street', 'night'); xtState({ ours: 0.62, night: 1 }); snowAt(T, P(-12, 0, -27), 0.6);
-    prin(T, -12.2, -29.6, 0.1, { expr: 'shocked', shades: false }); dogTank(T, -12.6, -24.2, Math.PI, { expr: 'sad' }); tail(tank, 'still', T);
+    prin(T, -12.0, -27.2, 0.1, { expr: 'shocked', shades: false }); dogTank(T, -12.4, -18.0, Math.PI, { expr: 'sad' }); tail(tank, 'still', T);
     const m = TM(); putBone(V(m.x, 0.25, m.z - 1.0), Math.PI / 2); const th = headPos(tank);
-    return mix(fit([...around(boneP.position, 1.0), ...around(th, 1.4)], { az: 1.35, el: 12, pad: 1.0, fov: 38, f: th, ap: 1.2, maxD: 10 }), fit([...around(boneP.position, 0.9), ...around(th, 1.2)], { az: 1.3, el: 11, pad: 1.0, fov: 36, f: th, ap: 1.3, maxD: 10 }), ease(t / d)); },
+    const k2 = ease(t / d); return mix(rig(P(-6.4, 2.3, -24.6), V(th.x, th.y - 0.5, th.z), 38, th, 1.2), rig(P(-6.9, 2.2, -24.2), V(th.x, th.y - 0.5, th.z), 35, th, 1.3), k2); },
   // 23 Then our little tree started shaking.
   xt_shake: (t, T, d) => { look('street', 'night'); xtState({ ours: 0.62, night: 1 }); snowAt(T, P(-18, 0, 5), 0.6);
     XT.oursTree.rotation.z = Math.sin(T * 40) * 0.05 * ease(t / 0.4); XT.oursTree.rotation.x = Math.cos(T * 37) * 0.04 * ease(t / 0.4);
@@ -812,26 +811,25 @@ const SHOTS = {
     const k = ease(t / d); return mix(rig(P(4.0, 3.0, 44), P(-18.0, 22, 0), 56, P(-19.4, 20, 5.4), 0.15), rig(P(3.0, 2.8, 41), P(-18.0, 23, 0), 56, P(-19.4, 21, 5.4), 0.15), k); },
   // 27 And next to Princess's plastic tree...  (the snow glows at her paws)
   xt_sprout1: (t, T, d) => { look('street', 'night'); xtState({ ours: 4.42, night: 1, oursLights: 1.3, sprout: 0.12 * ease(clamp01((t - 0.6) / 0.6)) }); snowAt(T, P(-12, 0, -27), 0.5);
-    prin(T, -11.6, -29.4, 0.6, { expr: 'shocked', shades: false, look: 0.3 }); XT.sprout.updateWorldMatrix(true, true); const sp = XT.sprout.getWorldPosition(new THREE.Vector3());
+    prin(T, -10.6, -27.0, 0.7, { expr: 'shocked', shades: false, look: -0.3 }); XT.sprout.updateWorldMatrix(true, true); const sp = XT.sprout.getWorldPosition(new THREE.Vector3());
     SPARKS.forEach((s, i) => { s.visible = true; const a = i * 0.8 + T * 2; s.position.set(sp.x + Math.cos(a) * 1.2, 0.4 + (i % 5) * 0.3 + Math.sin(T * 3 + i) * 0.2, sp.z + Math.sin(a) * 1.2); s.scale.set(0.3, 0.3, 1); });
-    return mix(fit([...corners(princess), ...around(sp, 1.0)], { az: 1.2, el: 10, pad: 1.1, fov: 40, f: sp, ap: 1.0, maxD: 12 }), fit([...corners(princess), ...around(sp, 1.0)], { az: 1.15, el: 9, pad: 1.0, fov: 38, f: sp, ap: 1.0, maxD: 12 }), ease(t / d)); },
+    return mix(fit([...corners(princess), ...around(sp, 1.0)], { az: 0.85, el: 17, pad: 1.1, fov: 40, f: sp, ap: 1.0, maxD: 11 }), fit([...corners(princess), ...around(sp, 1.0)], { az: 0.855, el: 16, pad: 1.0, fov: 38, f: sp, ap: 1.0, maxD: 11 }), ease(t / d)); },
   // 28 a real one sprouted. Her very first.
   xt_sprout2: (t, T, d) => { look('street', 'night'); const g = ease(clamp01(t / 0.8)); xtState({ ours: 4.42, night: 1, oursLights: 1.3, sprout: 0.12 + 0.88 * g }); snowAt(T, P(-12, 0, -27), 0.5);
-    prin(T, -11.6, -29.4, 0.6, { expr: g > 0.6 ? 'love' : 'shocked', shades: false, tail: g > 0.6 ? 'wag' : 'still' }); XT.sprout.updateWorldMatrix(true, true); const sp = XT.sprout.getWorldPosition(new THREE.Vector3());
+    prin(T, -10.6, -27.0, 0.7, { expr: g > 0.6 ? 'love' : 'shocked', shades: false, tail: g > 0.6 ? 'wag' : 'still' }); XT.sprout.updateWorldMatrix(true, true); const sp = XT.sprout.getWorldPosition(new THREE.Vector3());
     floatSprites(HEARTS, T, V(sp.x, 2, sp.z), V(sp.x - 1, 6, sp.z - 1), 4, 0.8);
-    return fit([...corners(princess), ...around(V(sp.x, 2.5, sp.z), 2.2)], { az: 1.2, el: 8, pad: 1.05, fov: 40, f: headPos(princess), ap: 1.0, maxD: 12 }); },
+    const k2 = ease(t / d); return mix(rig(P(-3.2, 3.2, -17.0), P(-11.6, 2.6, -25.2), 44, V(sp.x, 2.5, sp.z), 0.9), rig(P(-3.8, 3.1, -17.6), P(-11.6, 2.8, -25.2), 42, V(sp.x, 2.5, sp.z), 0.9), k2); },
   // 29 Tank wanted his bone back.
   xt_back: (t, T, d) => { look('street', 'night'); xtState({ ours: 4.42, night: 1, oursLights: 1.3, sprout: 1 }); snowAt(T, P(-12, 0, -26), 0.5);
-    prin(T, -11.6, -29.4, 0.6, { expr: 'love', shades: false, tail: 'wag' }); dogTank(T, -12.0, -23.6, Math.PI + 0.25, { expr: 'sus', walk: 0.4, look: -0.8 }); tail(tank, 'still', T); tank.position.z -= ease(t / d) * 0.8;
+    prin(T, -10.6, -27.0, 0.7, { expr: 'love', shades: false, tail: 'wag' }); dogTank(T, -11.8, -17.6, Math.PI + 0.25, { expr: 'sus', walk: 0.4, look: -0.8 }); tail(tank, 'still', T); tank.position.z -= ease(t / d) * 0.8;
     XT.sprout.updateWorldMatrix(true, true); const sp = XT.sprout.getWorldPosition(new THREE.Vector3());
-    return fit([...corners(tank), ...around(V(sp.x, 1.5, sp.z), 1.6)], { az: 1.45, el: 12, pad: 1.15, fov: 40, f: headPos(tank), ap: 1.0, maxD: 13 }); },
+    const th = headPos(tank); return rig(P(-5.8, 2.8, -24.2), V(th.x, th.y - 0.6, th.z), 40, th, 1.0); },
   // 30 Too late. It was growing her tree.  (the bone is in the roots; Tank deadpan; John laughing; our giant tree glowing behind. HOLD.)
   xt_end: (t, T, d) => { look('street', 'night'); xtState({ ours: 4.42, night: 1, oursLights: 1.3, sprout: 1 }); snowAt(T, P(-12, 0, -24), 0.5);
-    prin(T, -11.0, -29.6, 0.9, { expr: 'love', shades: false, tail: 'wag' }); dogTank(T, -12.0, -24.6, 0.7, { expr: 'sus', look: 0 }); tail(tank, 'still', T);
-    john(T, -13.8, -27.2, 1.0, { expr: 'laugh', talk: 0 });
+    prin(T, -10.4, -27.4, 0.25, { expr: 'love', shades: false, tail: 'wag' }); dogTank(T, -13.0, -18.6, 0.7, { expr: 'sus', look: 0 }); tail(tank, 'still', T);
+    john(T, -8.4, -21.4, 0.75, { expr: 'laugh', talk: 0 }); jon.visible = false;
     XT.sprout.updateWorldMatrix(true, true); const sp = XT.sprout.getWorldPosition(new THREE.Vector3());
-    const pts = [...corners(tank, princess, jon), ...around(V(sp.x, 2.5, sp.z), 2.0)];
-    return mix(fit(pts, { az: 1.0, el: 9, pad: 1.1, fov: 42, f: headPos(tank), ap: 0.6, maxD: 16 }), fit(pts, { az: 1.0, el: 8, pad: 1.02, fov: 40, f: headPos(tank), ap: 0.6, maxD: 16 }), ease(clamp01(t / 1.6))); },
+    return mix(rig(P(-6.0, 4.2, -8.0), P(-12.7, 2.0, -23.5), 42, headPos(tank), 0.6), rig(P(-6.4, 4.0, -9.0), P(-12.7, 2.0, -23.5), 40, headPos(tank), 0.6), ease(clamp01(t / 1.6))); },
 };
 
 // ---------------------------------------------------------------- dust (in every set, follows the camera)
