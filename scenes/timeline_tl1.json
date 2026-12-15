@@ -1,0 +1,313 @@
+{
+ "duration": 34.079,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "tl_hook",
+   "fx": null,
+   "start": 0.0,
+   "end": 2.143,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 0.0,
+     "end": 2.143
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "shot": "tl_rule",
+   "fx": null,
+   "start": 2.143,
+   "end": 3.584,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 2.143,
+     "end": 3.584
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "shot": "tl_poodle",
+   "fx": null,
+   "start": 3.584,
+   "end": 5.377,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 3.584,
+     "end": 5.377
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "shot": "tl_nothing",
+   "fx": null,
+   "start": 5.377,
+   "end": 7.414,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 5.377,
+     "end": 7.414
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "shot": "tl_try",
+   "fx": null,
+   "start": 7.414,
+   "end": 8.429,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 7.414,
+     "end": 8.429
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "shot": "tl_bacon",
+   "fx": null,
+   "start": 8.429,
+   "end": 9.885,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 8.429,
+     "end": 9.885
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "shot": "tl_bath",
+   "fx": null,
+   "start": 9.885,
+   "end": 11.459,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 9.885,
+     "end": 11.459
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "shot": "tl_crown",
+   "fx": null,
+   "start": 11.459,
+   "end": 12.619,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 11.459,
+     "end": 12.619
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "shot": "tl_sing",
+   "fx": null,
+   "start": 12.619,
+   "end": 13.701,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 12.619,
+     "end": 13.701
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "shot": "tl_whisper",
+   "fx": null,
+   "start": 13.701,
+   "end": 15.09,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 13.701,
+     "end": 15.09
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "shot": "tl_sad",
+   "fx": null,
+   "start": 15.09,
+   "end": 16.688,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 15.09,
+     "end": 16.688
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "shot": "tl_bed",
+   "fx": null,
+   "start": 16.688,
+   "end": 18.17,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 16.688,
+     "end": 18.17
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "shot": "tl_blanket",
+   "fx": null,
+   "start": 18.17,
+   "end": 19.877,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 18.17,
+     "end": 19.877
+    }
+   ]
+  },
+  {
+   "i": 14,
+   "shot": "tl_noise",
+   "fx": null,
+   "start": 19.877,
+   "end": 21.266,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 19.877,
+     "end": 21.266
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "shot": "tl_heli",
+   "fx": null,
+   "start": 21.266,
+   "end": 22.993,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 21.266,
+     "end": 22.993
+    }
+   ]
+  },
+  {
+   "i": 16,
+   "shot": "tl_peek",
+   "fx": null,
+   "start": 22.993,
+   "end": 24.431,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 22.993,
+     "end": 24.431
+    }
+   ]
+  },
+  {
+   "i": 17,
+   "shot": "tl_spin",
+   "fx": null,
+   "start": 24.431,
+   "end": 26.457,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 24.431,
+     "end": 26.457
+    }
+   ]
+  },
+  {
+   "i": 18,
+   "shot": "tl_caught",
+   "fx": null,
+   "start": 26.457,
+   "end": 28.096,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 26.457,
+     "end": 28.096
+    }
+   ]
+  },
+  {
+   "i": 19,
+   "shot": "tl_cool",
+   "fx": null,
+   "start": 28.096,
+   "end": 29.314,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 28.096,
+     "end": 29.314
+    }
+   ]
+  },
+  {
+   "i": 20,
+   "shot": "tl_snore",
+   "fx": null,
+   "start": 29.314,
+   "end": 30.803,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 29.314,
+     "end": 30.803
+    }
+   ]
+  },
+  {
+   "i": 21,
+   "shot": "tl_whirl",
+   "fx": null,
+   "start": 30.803,
+   "end": 31.993,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 30.803,
+     "end": 31.993
+    }
+   ]
+  },
+  {
+   "i": 22,
+   "shot": "tl_lift",
+   "fx": null,
+   "start": 31.993,
+   "end": 34.079,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 31.993,
+     "end": 34.079
+    }
+   ]
+  }
+ ]
+}
