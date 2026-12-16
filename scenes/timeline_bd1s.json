@@ -1,0 +1,103 @@
+{
+ "duration": 13.946,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "bd_laugh",
+   "fx": null,
+   "start": 0.0,
+   "end": 2.142,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 0.0,
+     "end": 2.142
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "shot": "bd_shave",
+   "fx": null,
+   "start": 2.142,
+   "end": 3.892,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 2.142,
+     "end": 3.892
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "shot": "bd_look",
+   "fx": null,
+   "start": 3.892,
+   "end": 6.143,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 3.892,
+     "end": 6.143
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "shot": "bd_tank",
+   "fx": null,
+   "start": 6.143,
+   "end": 7.902,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 6.143,
+     "end": 7.902
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "shot": "bd_walk",
+   "fx": null,
+   "start": 7.902,
+   "end": 9.5,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 7.902,
+     "end": 9.5
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "shot": "bd_cheer",
+   "fx": null,
+   "start": 9.5,
+   "end": 11.445,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 9.5,
+     "end": 11.445
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "shot": "bd_hug",
+   "fx": null,
+   "start": 11.445,
+   "end": 13.946,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 11.445,
+     "end": 13.946
+    }
+   ]
+  }
+ ]
+}
