@@ -1,101 +1,157 @@
 {
- "duration": 13.946,
+ "duration": 20.015,
  "lines": [
   {
    "i": 1,
-   "shot": "bd_laugh",
+   "shot": "bd_bro",
    "fx": null,
    "start": 0.0,
-   "end": 2.142,
+   "end": 1.753,
    "parts": [
     {
      "kind": "wide",
      "start": 0.0,
-     "end": 2.142
+     "end": 1.753
     }
    ]
   },
   {
    "i": 2,
-   "shot": "bd_shave",
+   "shot": "bd_bro_laugh",
    "fx": null,
-   "start": 2.142,
-   "end": 3.892,
+   "start": 1.753,
+   "end": 3.241,
    "parts": [
     {
      "kind": "wide",
-     "start": 2.142,
-     "end": 3.892
+     "start": 1.753,
+     "end": 3.241
     }
    ]
   },
   {
    "i": 3,
-   "shot": "bd_look",
+   "shot": "bd_bro_sad",
    "fx": null,
-   "start": 3.892,
-   "end": 6.143,
+   "start": 3.241,
+   "end": 4.964,
    "parts": [
     {
-     "kind": "wide",
-     "start": 3.892,
-     "end": 6.143
+     "kind": "close",
+     "start": 3.241,
+     "end": 4.964
     }
    ]
   },
   {
    "i": 4,
-   "shot": "bd_tank",
+   "shot": "bd_shave",
    "fx": null,
-   "start": 6.143,
-   "end": 7.902,
+   "start": 4.964,
+   "end": 6.346,
    "parts": [
     {
      "kind": "wide",
-     "start": 6.143,
-     "end": 7.902
+     "start": 4.964,
+     "end": 6.346
     }
    ]
   },
   {
    "i": 5,
-   "shot": "bd_walk",
+   "shot": "bd_laugh",
    "fx": null,
-   "start": 7.902,
-   "end": 9.5,
+   "start": 6.346,
+   "end": 7.93,
    "parts": [
     {
-     "kind": "close",
-     "start": 7.902,
-     "end": 9.5
+     "kind": "wide",
+     "start": 6.346,
+     "end": 7.93
     }
    ]
   },
   {
    "i": 6,
-   "shot": "bd_cheer",
+   "shot": "bd_smile",
    "fx": null,
-   "start": 9.5,
-   "end": 11.445,
+   "start": 7.93,
+   "end": 9.961,
    "parts": [
     {
      "kind": "wide",
-     "start": 9.5,
-     "end": 11.445
+     "start": 7.93,
+     "end": 9.961
     }
    ]
   },
   {
    "i": 7,
-   "shot": "bd_hug",
+   "shot": "bd_look",
    "fx": null,
-   "start": 11.445,
-   "end": 13.946,
+   "start": 9.961,
+   "end": 12.212,
    "parts": [
     {
      "kind": "wide",
-     "start": 11.445,
-     "end": 13.946
+     "start": 9.961,
+     "end": 12.212
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "shot": "bd_tank",
+   "fx": null,
+   "start": 12.212,
+   "end": 13.971,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 12.212,
+     "end": 13.971
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "shot": "bd_walk",
+   "fx": null,
+   "start": 13.971,
+   "end": 15.569,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 13.971,
+     "end": 15.569
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "shot": "bd_cheer",
+   "fx": null,
+   "start": 15.569,
+   "end": 17.514,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 15.569,
+     "end": 17.514
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "shot": "bd_hug",
+   "fx": null,
+   "start": 17.514,
+   "end": 20.015,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 17.514,
+     "end": 20.015
     }
    ]
   }

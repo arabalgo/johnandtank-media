@@ -824,16 +824,37 @@ const bdB = bdMk({ skin: '#f0c7a0', shirt: '#26a69a', shirtStyle: 'stripes', pan
 const bdC = bdMk({ skin: '#e8b48f', shirt: '#7e57c2', shirtStyle: 'knit', pants: '#3f4a5a', hair: '#2b1b14', hairStyle: 'spiky' });
 const bdBro = bdMk({ skin: '#f0c7a0', shirt: '#e53935', shirtStyle: 'tee', pants: '#37474f', hair: '#8a5a34', hairStyle: 'spiky', scale: 0.62 });
 const BDKIDS = [bdA, bdB, bdC, bdBro];
+const bdBroHairM = []; bdBro.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHexString() === '8a5a34') bdBroHairM.push(o); });
+const bdBroHair = (on) => bdBroHairM.forEach(o => { o.visible = on; }); bdBro.scale.setScalar(0.74);
 const bdKid = (p, T, x, z, ry, o = {}) => { bdPut(p, x, z, ry); animRbx(p, T + (p.id % 7) * 0.4, { expr: o.expr || 'happy', talk: o.talk || 0, walk: o.walk || 0, point: o.point || 0, wave: o.wave || 0, cheer: o.cheer || 0 }); return p; };
 
 const bdReset0 = resetC;
 resetC = function () { bdReset0(); BDKIDS.forEach(p => { p.visible = false; }); bdClip.visible = false; bdClumps.forEach(c => { c.visible = false; }); bdTable.visible = false;
-  bdJonHair(false); bdTankShave(1); mJon.grp.visible = false; mTank.grp.visible = false;
+  bdJonHair(false); bdBroHair(false); bdTankShave(1); mJon.grp.visible = false; mTank.grp.visible = false;
   env({ x: RX, z: 0, sunC: '#fff2d8', sunI: 2.6, hemiI: 1.7, exp: 1.12, top: '#7fb7ff', mid: '#b9ddff', bot: '#eaf5ff', fog: '#fff5e0', fogN: 90, fogF: 300, sunOff: [-14, 30, 16] }); };
 const bdJ = (T, x, z, ry, o = {}) => { bdPut(jon, x, z, ry); jon.scale.set(1.1, 1.2, 1.1); animJon(jon, T, { expr: o.expr || 'happy', talk: o.talk || 0, walk: o.walk || 0, cheer: o.cheer || 0, point: o.point || 0, hit: o.hit || 0 }); };
 const bdT = (T, x, z, ry, o = {}) => { bdPut(tank, x, z, ry); animTank(tank, T, { expr: o.expr || 'smug', stand: o.stand ?? 1, look: o.look || 0, walk: o.walk || 0 }); };
 
 const SHOTSBD = {
+  // 1 my little brother has no hair
+  bd_bro(t, T, d, L) {
+    bdJonHair(false); bdBroHair(false); bdTankShave(0);
+    bdKid(bdBro, T, 0, 3.6, 0, { expr: 'sad' });
+    return { wide: bdR([0, 4.6, 15], [0, 3.2, 3], 40), close: bdR([0, 4.2, 10], [0, 3.6, 3.4], 34) };
+  },
+  // 2 the kids laugh at him
+  bd_bro_laugh(t, T, d, L) {
+    bdJonHair(false); bdBroHair(false); bdTankShave(0);
+    bdKid(bdBro, T, -1.8, 3.6, 0.2, { expr: 'sad' });
+    bdKid(bdA, T, 2.0, 2.2, -0.5, { expr: 'laugh', point: 0.8 }); bdKid(bdB, T, 4.2, 3.6, -0.6, { expr: 'laugh', point: 0.6 }); bdKid(bdC, T, 3.0, -0.4, -0.4, { expr: 'laugh', cheer: 0.4 });
+    return { wide: bdR([1.0, 6.2, 18.5], [1.0, 3.8, 2.6], 46), close: bdR([-0.6, 5.0, 11.5], [0.2, 3.9, 3], 38) };
+  },
+  // 3 he sits alone and sad
+  bd_bro_sad(t, T, d, L) {
+    bdJonHair(false); bdBroHair(false); bdTankShave(0);
+    bdKid(bdBro, T, 0, 3.6, 0, { expr: 'sad' }); bdBro.userData.neck.rotation.x = 0.4;
+    return { wide: bdR([0, 4.4, 12.5], [0, 3.2, 3.6], 38), close: bdR([0, 4.4, 8.4], [0, 3.8, 3.6], 34) };
+  },
   // 1 the whole class laughs at bald John
   bd_laugh(t, T, d, L) {
     bdJonHair(false); bdTankShave(0);
@@ -845,8 +866,14 @@ const SHOTSBD = {
   bd_shave(t, T, d, L) {
     const k = clamp01(t / Math.max(0.4, d * 0.9)); bdJonHair(k < 0.55); bdTankShave(0);
     bdJ(T, -1.0, 3, 0.2, { expr: 'happy' }); bdHold(jon, T, true, 2.7); bdFall(jon, t, 0.15, '#8a5a34', 14);
-    bdKid(bdBro, T, 3.0, 3.2, -0.5, { expr: 'happy', cheer: 0.7 });
+    bdBroHair(false); bdKid(bdBro, T, 3.0, 3.2, -0.5, { expr: k > 0.6 ? 'happy' : 'sad', cheer: k > 0.6 ? 0.7 : 0 });
     return { wide: bdR([0.6, 5.8, 15.5], [0.8, 4.4, 3], 42), close: bdR([-0.6, 6.4, 10.2], [-1.0, 6.0, 3], 34) };
+  },
+  // 6 he smiles again (both bald, together)
+  bd_smile(t, T, d, L) {
+    bdJonHair(false); bdBroHair(false); bdTankShave(0);
+    bdJ(T, -1.2, 3, 0.5, { expr: 'happy' }); bdKid(bdBro, T, 1.5, 3.4, -0.5, { expr: 'laugh', cheer: 0.7 });
+    return { wide: bdR([0.2, 5.8, 14.5], [0.2, 3.8, 3.2], 42), close: bdR([0.2, 5.4, 10.2], [0.2, 4.2, 3.2], 36) };
   },
   // 3 Tank looks at the clippers, silent
   bd_look(t, T, d, L) {
