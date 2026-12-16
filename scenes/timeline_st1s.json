@@ -1,0 +1,117 @@
+{
+ "duration": 14.092,
+ "lines": [
+  {
+   "i": 1,
+   "shot": "st_hook",
+   "fx": null,
+   "start": 0.0,
+   "end": 1.773,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 0.0,
+     "end": 1.773
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "shot": "st_all",
+   "fx": null,
+   "start": 1.773,
+   "end": 3.341,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 1.773,
+     "end": 3.341
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "shot": "st_sign",
+   "fx": null,
+   "start": 3.341,
+   "end": 4.88,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 3.341,
+     "end": 4.88
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "shot": "st_dad",
+   "fx": null,
+   "start": 4.88,
+   "end": 6.183,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 4.88,
+     "end": 6.183
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "shot": "st_dadshadow",
+   "fx": null,
+   "start": 6.183,
+   "end": 8.131,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 6.183,
+     "end": 8.131
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "shot": "st_mom",
+   "fx": null,
+   "start": 8.131,
+   "end": 9.766,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 8.131,
+     "end": 9.766
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "shot": "st_lie",
+   "fx": null,
+   "start": 9.766,
+   "end": 11.166,
+   "parts": [
+    {
+     "kind": "close",
+     "start": 9.766,
+     "end": 11.166
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "shot": "st_fold",
+   "fx": null,
+   "start": 11.166,
+   "end": 14.092,
+   "parts": [
+    {
+     "kind": "wide",
+     "start": 11.166,
+     "end": 14.092
+    }
+   ]
+  }
+ ]
+}
