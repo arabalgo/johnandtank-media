@@ -1,0 +1,1 @@
+{"include": [{"i": 0, "from": 0, "to": 60}, {"i": 1, "from": 60, "to": 120}, {"i": 2, "from": 120, "to": 180}, {"i": 3, "from": 180, "to": 240}, {"i": 4, "from": 240, "to": 300}, {"i": 5, "from": 300, "to": 360}, {"i": 6, "from": 360, "to": 420}, {"i": 7, "from": 420, "to": 480}], "total": 480, "fps": 30, "page": "episode_pd1.html", "name": "pd1"}
