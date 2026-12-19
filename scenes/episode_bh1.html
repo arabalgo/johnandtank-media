@@ -925,6 +925,7 @@ const bhR = (p, l, fov = 40) => rig(V(BHX + p[0], p[1], p[2]), V(BHX + l[0], l[1
 const BH = new THREE.Group(); scene.add(BH);
 { const tile = M('#d9eef0', { roughness: 0.35 }), tile2 = M('#bfe0e4', { roughness: 0.35 }), wall = M('#fff3dc', { roughness: 0.9 }), white = M('#ffffff', { roughness: 0.25 });
   for (let i = -7; i < 7; i++) for (let j = -6; j < 6; j++) B(2, 0.2, 2, (i + j) % 2 ? tile : tile2, BHX + i * 2 + 1, -0.1, j * 2 + 1, BH);
+  for (let i = -7; i < 7; i++) for (let j = 6; j < 14; j++) B(2, 0.2, 2, (i + j) % 2 ? tile : tile2, BHX + i * 2 + 1, -0.1, j * 2 + 1, BH);
   B(30, 14, 0.4, wall, BHX, 7, -12, BH); B(30, 4, 0.45, tile, BHX, 2, -11.9, BH);
   for (const s of [-1, 1]) { B(0.4, 14, 26, wall, BHX + s * 15, 7, 0, BH); B(0.45, 4, 26, tile, BHX + s * 14.9, 2, 0, BH); }
   new THREE.Mesh(new THREE.BoxGeometry(30, 0.4, 26), new THREE.MeshBasicMaterial({ color: '#fff6e6' })).position.set(BHX, 14.2, 0), BH.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(30, 0.4, 26), new THREE.MeshBasicMaterial({ color: '#fff6e6' })), {}));
@@ -965,6 +966,7 @@ function bhFall(src, t, t0, col, n = 14) {
     c.rotation.set(tau * 5 + i, tau * 3, i); }); }
 
 { const c = new THREE.Mesh(new THREE.BoxGeometry(30, 0.4, 26), new THREE.MeshBasicMaterial({ color: '#f6ead0' })); c.position.set(RX, 14.2, 0); BDROOM.add(c); }
+B(30, 0.2, 30, M('#ffffff', { map: TX.wood, roughness: 0.55 }), RX, -0.12, 28, BDROOM);
 const bhReset0 = resetC;
 resetC = function () { bhReset0(); BH.visible = false; bhClumps.forEach(c => { c.visible = false; }); bhBeard.visible = false; bhHalfHair(0); bdBroHair(false);
   tDad.visible = false; tMum.visible = false; bdBro.scale.setScalar(0.74); BH.userData.door.rotation.set(0, 0, 0); BH.userData.door.position.x = BHX - 1.2;
